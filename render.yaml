@@ -1,6 +1,6 @@
 # Blueprint do Render (ARCHITECTURE.md 10.1): API no plano gratuito.
-# Os segredos (MONGODB_URI e, mais tarde, JWT_SECRET e BREVO_API_KEY) são preenchidos
-# no painel do Render (sync: false); nunca neste ficheiro.
+# Os segredos (MONGODB_URI, BREVO_API_KEY, EMAIL_REMETENTE) são preenchidos no painel do
+# Render (sync: false); JWT_SECRET é gerado pelo Render. Nunca neste ficheiro.
 services:
   - type: web
     name: vanuza-cursos-api
@@ -9,7 +9,9 @@ services:
     region: frankfurt
     branch: main
     rootDir: backend
-    buildCommand: npm ci --omit=dev
+    # O plano gratuito não tem shell: as migrações (índices) correm no fim de cada build.
+    # São idempotentes (cada uma fica registada em "migracoes" e só corre uma vez).
+    buildCommand: npm ci --omit=dev && npm run migrar
     startCommand: node src/servidor.js
     healthCheckPath: /api/saude
     autoDeployTrigger: commit
