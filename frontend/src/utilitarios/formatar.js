@@ -129,3 +129,16 @@ export function formatarTelefone(telefone) {
   const angola = /^\+244(\d{3})(\d{3})(\d{3})$/.exec(texto);
   return angola ? angola.slice(1).join(' ') : texto;
 }
+
+/**
+ * Duração em minutos para leitura: 45 → "45 min"; 125 → "2 h 05 min"; 120 → "2 h".
+ * @param {number} minutos
+ * @returns {string}
+ */
+export function formatarDuracao(minutos) {
+  const total = Math.max(0, Math.round(Number(minutos) || 0));
+  const horas = Math.floor(total / 60);
+  const resto = total % 60;
+  if (!horas) return `${resto} min`;
+  return resto ? `${horas} h ${String(resto).padStart(2, '0')} min` : `${horas} h`;
+}

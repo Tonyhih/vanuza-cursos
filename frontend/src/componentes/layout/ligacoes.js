@@ -28,4 +28,8 @@ export const LIGACOES_CONTA = [
 ];
 
 /** Navegação da administração (DESIGN.md 7.3). Cada fase acrescenta a sua secção. */
-export const LIGACOES_ADMIN = [{ texto: 'Painel', para: { name: 'admin' }, icone: 'painel' }];
+export const LIGACOES_ADMIN = [
+  { texto: 'Painel', para: { name: 'admin' }, icone: 'painel', exato: true },
+  { texto: 'Cursos', para: { name: 'admin-cursos' }, icone: 'cursos' },
+  { texto: 'Configurações', para: { name: 'admin-configuracoes' }, icone: 'configuracoes' },
+];

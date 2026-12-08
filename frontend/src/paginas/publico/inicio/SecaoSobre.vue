@@ -15,10 +15,13 @@ const configuracoes = useConfiguracoes();
         alt="Fotografia da formadora"
       />
       <div class="sobre__texto">
-        <h2 id="titulo-sobre">{{ configuracoes.sobre.titulo }}</h2>
+        <h2 id="titulo-sobre">{{ configuracoes.sobre.titulo || 'Sobre a formadora' }}</h2>
         <hr class="filete-titulo" />
         <p class="texto-corpo-lg texto-secundario largura-leitura">
-          {{ configuracoes.sobre.texto }}
+          {{
+            configuracoes.sobre.texto ||
+            'Cursos de etiqueta, protocolo e boas maneiras, online e em workshops presenciais, com proximidade e elegância.'
+          }}
         </p>
       </div>
     </div>

@@ -15,6 +15,7 @@ import { criarRouter } from './router/index.js';
 import { tratarSessaoExpirada } from './router/guardas.js';
 import { definirTratadorSessaoExpirada } from './api/cliente.js';
 import { useSessao } from './stores/sessao.js';
+import { useConfiguracoes } from './stores/configuracoes.js';
 
 const app = createApp(App);
 app.use(createPinia());
@@ -23,5 +24,8 @@ app.use(router);
 
 const sessao = useSessao();
 definirTratadorSessaoExpirada(() => tratarSessaoExpirada(router, sessao));
+
+// Sem esperar: a página mostra logo a última versão conhecida.
+useConfiguracoes().carregar();
 
 app.mount('#app');

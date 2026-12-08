@@ -61,6 +61,7 @@ watch(
           :key="ligacao.icone"
           :to="ligacao.para"
           class="admin__ligacao"
+          :active-class="ligacao.exato ? '' : 'admin__ligacao--ativa'"
           exact-active-class="admin__ligacao--ativa"
         >
           <IconeNavegacao :nome="ligacao.icone" :tamanho="20" />
