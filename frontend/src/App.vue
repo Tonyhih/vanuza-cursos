@@ -1,7 +1,10 @@
 <script setup>
-// Estrutura geral: faixa offline, "Saltar para o conteúdo", layout da rota (meta.layout) e toasts.
+// Estrutura geral: faixa offline, "Saltar para o conteúdo", avisos da PWA (nova versão e
+// convite para instalar), layout da rota (meta.layout) e toasts.
 import { computed, defineAsyncComponent } from 'vue';
 import { useRoute } from 'vue-router';
+import AvisoNovaVersao from './componentes/estados/AvisoNovaVersao.vue';
+import ConviteInstalar from './componentes/estados/ConviteInstalar.vue';
 import FaixaOffline from './componentes/estados/FaixaOffline.vue';
 import Toasts from './componentes/base/Toasts.vue';
 import LayoutPublico from './layouts/LayoutPublico.vue';
@@ -22,11 +25,15 @@ const LAYOUTS = {
 
 const route = useRoute();
 const layout = computed(() => LAYOUTS[route.meta.layout] ?? LayoutPublico);
+// O convite não aparece na administração nem durante uma aula.
+const convidarInstalar = computed(() => !['admin', 'leitor'].includes(route.meta.layout));
 </script>
 
 <template>
   <FaixaOffline />
   <a class="saltar-conteudo" href="#conteudo">Saltar para o conteúdo</a>
+  <AvisoNovaVersao />
+  <ConviteInstalar v-if="convidarInstalar" />
   <component :is="layout">
     <RouterView />
   </component>
