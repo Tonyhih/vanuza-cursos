@@ -20,7 +20,7 @@ const ligacaoWhatsapp = computed(() =>
       <h2 id="titulo-chamada" class="chamada__titulo">Pronta ou pronto para começar?</h2>
       <p class="texto-secundario">Escolha um curso ou fale connosco para saber mais.</p>
       <div class="chamada__acoes">
-        <Botao :para="{ name: 'inicio', hash: '#cursos' }">Ver cursos</Botao>
+        <Botao :para="{ name: 'cursos' }">Ver cursos</Botao>
         <Botao v-if="ligacaoWhatsapp" variante="whatsapp" :href="ligacaoWhatsapp" nova-janela>
           <template #icone><IconeRede rede="whatsapp" /></template>
           Falar no WhatsApp

@@ -35,3 +35,37 @@ export const CURSO_API = {
   duracaoTotalMin: 12,
   versao: 3,
 };
+
+/** CursoCartao (API.md 5). */
+export const CARTAO_PUBLICO = {
+  id: 'c1',
+  slug: 'etiqueta-a-mesa',
+  titulo: 'Etiqueta à Mesa',
+  resumo: 'Regras práticas para refeições formais.',
+  publicoAlvo: null,
+  imagemCapaUrl: null,
+  idVideoApresentacao: 'dQw4w9WgXcQ',
+  precoKz: 25000,
+  destaque: true,
+  totalAulas: 3,
+  duracaoTotalMin: 25,
+};
+
+/** CursoDetalhe: só a aula gratuita traz idVideo. */
+export const DETALHE_PUBLICO = {
+  ...CARTAO_PUBLICO,
+  publicoAlvo: 'Quem recebe convidados.',
+  descricao: 'Primeiro parágrafo.\n\nSegundo parágrafo.',
+  aprendizagens: ['Usar os talheres', 'Brindar'],
+  modulos: [
+    {
+      id: 'm1',
+      titulo: 'Começar',
+      aulas: [
+        { id: 'a1', titulo: 'Boas-vindas', duracaoMin: 5, gratuita: true, idVideo: 'aB3_-9xYz01' },
+        { id: 'a2', titulo: 'Os talheres', duracaoMin: 12, gratuita: false },
+        { id: 'a3', titulo: 'Os copos', duracaoMin: 8, gratuita: false },
+      ],
+    },
+  ],
+};
