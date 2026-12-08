@@ -53,6 +53,14 @@ function converter(erro) {
   if (erro instanceof mongoose.Error.CastError) {
     return { estado: 404, codigo: 'NAO_ENCONTRADO', mensagem: MENSAGENS.NAO_ENCONTRADO };
   }
+  // optimisticConcurrency: outra gravação aconteceu entre ler e gravar.
+  if (erro instanceof mongoose.Error.VersionError) {
+    return {
+      estado: 409,
+      codigo: 'VERSAO_DESATUALIZADA',
+      mensagem: MENSAGENS.VERSAO_DESATUALIZADA,
+    };
+  }
   if (erro instanceof mongoose.Error.ValidationError) {
     return {
       estado: 400,
@@ -106,6 +114,8 @@ export function tratarErros(erro, req, res, next) {
     });
   }
 
+  // Respostas de erro nunca ficam em cache (mesmo nas rotas públicas).
+  res.setHeader('Cache-Control', 'no-store');
   const corpo = { codigo, mensagem, idPedido: req.idPedido };
   if (detalhes?.length) corpo.detalhes = detalhes;
   res.status(estado).json({ erro: corpo });

@@ -25,6 +25,9 @@ const app = criarApp(configTeste(), {
       validar({ body: z.strictObject({ nome: z.string().min(2) }) }),
       (req, res) => res.json({ dados: req.body }),
     );
+    app.get('/teste/versao', () => {
+      throw new mongoose.Error.VersionError(new Modelo({ nome: 'x' }), 0, ['nome']);
+    });
     app.get('/teste/cast', () => {
       throw new mongoose.Error.CastError('ObjectId', 'abc', '_id');
     });
@@ -113,4 +116,11 @@ test('erro inesperado: 500 genérico, sem stack nem mensagem interna', async () 
   verificarFormato(resposta, 500, 'ERRO_INTERNO');
   const texto = JSON.stringify(resposta.body);
   assert.doesNotMatch(texto, /detalhe interno|utilizadores|at /);
+});
+
+test('VersionError (optimisticConcurrency) → 409 VERSAO_DESATUALIZADA', async () => {
+  const resposta = await request(app).get('/teste/versao');
+  assert.equal(resposta.status, 409);
+  assert.equal(resposta.body.erro.codigo, 'VERSAO_DESATUALIZADA');
+  assert.equal(resposta.headers['cache-control'], 'no-store');
 });

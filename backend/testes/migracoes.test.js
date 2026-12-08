@@ -13,7 +13,11 @@ after(pararBdMemoria);
 
 test('aplica as migrações pendentes e regista-as', async () => {
   const aplicadas = await executarMigracoes(bd);
-  assert.deepEqual(aplicadas, ['001-configuracoes-iniciais', '002-indices-utilizadores']);
+  assert.deepEqual(aplicadas, [
+    '001-configuracoes-iniciais',
+    '002-indices-utilizadores',
+    '003-indices-cursos',
+  ]);
   const registo = await bd.collection('migracoes').findOne({ _id: '001-configuracoes-iniciais' });
   assert.ok(registo.aplicadaEm instanceof Date);
 
@@ -29,6 +33,12 @@ test('002 cria os índices da autenticação (Q1, Q2, Q18)', async () => {
   const tokens = await bd.collection('tokensRecuperacao').indexes();
   assert.ok(tokens.some((i) => i.name === 'hashToken_1' && i.unique));
   assert.ok(tokens.some((i) => i.name === 'expiraEm_1' && i.expireAfterSeconds === 0));
+});
+
+test('003 cria os índices dos cursos (Q4, Q5)', async () => {
+  const cursos = await bd.collection('cursos').indexes();
+  assert.ok(cursos.some((i) => i.name === 'estado_1_destaque_-1_ordem_1'));
+  assert.ok(cursos.some((i) => i.name === 'slug_1' && i.unique));
 });
 
 test('correr de novo não aplica nada nem altera dados editados', async () => {
