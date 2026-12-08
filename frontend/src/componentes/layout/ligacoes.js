@@ -33,5 +33,6 @@ export const LIGACOES_ADMIN = [
   { texto: 'Pedidos', para: { name: 'admin-pedidos' }, icone: 'pedidos' },
   { texto: 'Alunos', para: { name: 'admin-alunos' }, icone: 'alunos' },
   { texto: 'Cursos', para: { name: 'admin-cursos' }, icone: 'cursos' },
+  { texto: 'Workshops', para: { name: 'admin-workshops' }, icone: 'workshops' },
   { texto: 'Configurações', para: { name: 'admin-configuracoes' }, icone: 'configuracoes' },
 ];

@@ -42,7 +42,7 @@
   margin-top: var(--esp-2);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 900px), print {
   .tabela thead {
     display: table-header-group;
   }
