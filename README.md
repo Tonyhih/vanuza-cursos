@@ -53,7 +53,13 @@ npm run migrar    # só no backend: aplica as migrações pendentes à base de M
 
 Os testes da API usam uma base MongoDB em memória (`mongodb-memory-server`), descarregada na primeira execução; não precisam do Atlas.
 
-O GitHub Actions (`.github/workflows/ci.yml`) corre formatação, lint, testes, build e auditoria de dependências em cada *push* e *pull request*.
+Os testes ponta a ponta (Playwright) percorrem as jornadas principais num browser, com a API e o site a correr localmente sobre uma base em memória; ver [`e2e/README.md`](e2e/README.md):
+
+```bash
+cd e2e && npm ci && npx playwright install chromium && npm test
+```
+
+O GitHub Actions (`.github/workflows/ci.yml`) corre formatação, lint, testes, build, testes ponta a ponta e auditoria de dependências em cada *push* e *pull request*.
 
 ## Scripts de manutenção (API)
 

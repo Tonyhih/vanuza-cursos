@@ -9,14 +9,16 @@ export function areaInicial(sessao) {
  * Decide se a navegação pode seguir (ARCHITECTURE 4.1: meta requerSessao, requerAdmin,
  * apenasVisitantes). É só conforto de navegação: quem decide as permissões é sempre a API.
  * @param {import('vue-router').RouteLocationNormalized} para
- * @param {{ autenticado: boolean, eAdmin: boolean }} sessao
+ * @param {{ autenticado: boolean, eAdmin: boolean, expirou?: boolean }} sessao
  * @returns {true | import('vue-router').RouteLocationRaw}
  */
 export function decidirAcesso(para, sessao) {
   const { requerSessao, requerAdmin, apenasVisitantes } = para.meta;
 
   if ((requerSessao || requerAdmin) && !sessao.autenticado) {
-    return { name: 'entrar', query: { regresso: para.fullPath } };
+    // Uma sessão guardada que a API recusou ao abrir: explica porque tem de entrar de novo.
+    const motivo = sessao.expirou ? { motivo: 'sessao-expirada' } : {};
+    return { name: 'entrar', query: { regresso: para.fullPath, ...motivo } };
   }
   if (requerAdmin && !sessao.eAdmin) {
     return { name: 'conta-cursos' };

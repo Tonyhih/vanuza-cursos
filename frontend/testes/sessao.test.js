@@ -131,6 +131,17 @@ describe('store de sessão', () => {
     await sessao.iniciar();
     expect(sessao.autenticado).toBe(false);
     expect(localStorage.getItem(CHAVE_SESSAO)).toBeNull();
+    // Ao abrir uma página com sessão, explica porque tem de entrar de novo.
+    expect(sessao.expirou).toBe(true);
+    expect(
+      decidirAcesso({ fullPath: '/conta', meta: { requerSessao: true }, query: {} }, sessao),
+    ).toEqual({ name: 'entrar', query: { regresso: '/conta', motivo: 'sessao-expirada' } });
+  });
+
+  it('sem sessão guardada, /entrar não mostra a mensagem de sessão terminada', async () => {
+    const sessao = useSessao();
+    await sessao.iniciar();
+    expect(sessao.expirou).toBe(false);
   });
 
   it('iniciar sem ligação mantém a sessão guardada', async () => {
