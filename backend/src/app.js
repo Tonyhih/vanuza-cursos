@@ -1,3 +1,5 @@
+import { criarRotasAlunosAdmin } from './modulos/alunos/rotas.js';
+import { criarRotasCursosAluno } from './modulos/progresso/rotas.js';
 import express, { Router } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
@@ -79,7 +81,7 @@ export function criarApp(
   const eu = Router();
   eu.use(semCache, autenticacao);
   eu.use('/pedidos', criarRotasPedidosAluno());
-  eu.use('/cursos', criarRotasEstadoCurso());
+  eu.use('/cursos', criarRotasEstadoCurso(), criarRotasCursosAluno());
   eu.use(criarRotasPerfil(config));
   app.use('/api/eu', eu);
 
@@ -97,6 +99,7 @@ export function criarApp(
   admin.use('/cursos', criarRotasCursosAdmin());
   admin.use('/youtube', criarRotasYoutube(servicoYoutube));
   admin.use('/pedidos', criarRotasPedidosAdmin({ servicoEmail, config }));
+  admin.use('/alunos', criarRotasAlunosAdmin());
   app.use('/api/admin', admin);
   montarRotas?.(app, { autenticacao });
 

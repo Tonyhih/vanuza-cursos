@@ -188,3 +188,27 @@ export function cursoDetalhe(curso) {
     })),
   };
 }
+
+/**
+ * Curso no leitor (API.md 6): o detalhe com o vídeo e a descrição de todas as aulas.
+ * Só para quem tem inscrição ativa (ou para a administração).
+ * @param {Record<string, any>} curso objeto lean
+ */
+export function cursoLeitor(curso) {
+  const detalhe = cursoDetalhe(curso);
+  const aulas = new Map(
+    (curso.modulos ?? []).flatMap((modulo) => modulo.aulas ?? []).map((a) => [String(a._id), a]),
+  );
+  return {
+    ...detalhe,
+    estado: curso.estado,
+    modulos: detalhe.modulos.map((modulo) => ({
+      ...modulo,
+      aulas: modulo.aulas.map((aula) => ({
+        ...aula,
+        descricao: aulas.get(aula.id).descricao ?? null,
+        idVideo: aulas.get(aula.id).idVideo,
+      })),
+    })),
+  };
+}
