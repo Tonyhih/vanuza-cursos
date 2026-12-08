@@ -50,6 +50,57 @@ export async function validarYoutube(url) {
   return (await pedido('/api/admin/youtube/validar', { metodo: 'POST', corpo: { url } })).dados;
 }
 
+// --- Workshops ---
+const caminhoWorkshop = (id) => `/api/admin/workshops/${encodeURIComponent(id)}`;
+
+/** @param {{ estado?: string }} [filtro] */
+export async function listarWorkshopsAdmin({ estado } = {}) {
+  const consulta = estado ? `?estado=${encodeURIComponent(estado)}` : '';
+  return (await pedido(`/api/admin/workshops${consulta}`)).dados;
+}
+
+export async function obterWorkshopAdmin(id) {
+  return (await pedido(caminhoWorkshop(id))).dados;
+}
+
+export async function criarWorkshop(dados) {
+  return (await pedido('/api/admin/workshops', { metodo: 'POST', corpo: dados })).dados;
+}
+
+export async function guardarWorkshop(id, dados) {
+  return (await pedido(caminhoWorkshop(id), { metodo: 'PUT', corpo: dados })).dados;
+}
+
+/** @param {string} id @param {'rascunho' | 'publicado' | 'encerrado'} estado @param {number} versao */
+export async function mudarEstadoWorkshop(id, estado, versao) {
+  return (
+    await pedido(`${caminhoWorkshop(id)}/estado`, { metodo: 'PATCH', corpo: { estado, versao } })
+  ).dados;
+}
+
+/** @returns {Promise<{ workshop: object, pedidosCancelados: number }>} */
+export async function cancelarWorkshop(id, motivo) {
+  return (
+    await pedido(`${caminhoWorkshop(id)}/cancelar`, {
+      metodo: 'POST',
+      corpo: { motivo: motivo.trim() },
+    })
+  ).dados;
+}
+
+/** @param {string} id @param {{ sessaoId?: string, estado?: string }} [filtro] */
+export async function listarInscritos(id, { sessaoId, estado } = {}) {
+  const pesquisa = new URLSearchParams();
+  if (sessaoId) pesquisa.set('sessaoId', sessaoId);
+  if (estado) pesquisa.set('estado', estado);
+  const consulta = pesquisa.size ? `?${pesquisa}` : '';
+  return (await pedido(`${caminhoWorkshop(id)}/inscritos${consulta}`)).dados;
+}
+
+export async function apagarWorkshop(id) {
+  await pedido(caminhoWorkshop(id), { metodo: 'DELETE' });
+}
+
 // Pedidos (API.md 7) -------------------------------------------------------------------------
 
 const caminhoPedido = (referencia) => `/api/admin/pedidos/${encodeURIComponent(referencia)}`;

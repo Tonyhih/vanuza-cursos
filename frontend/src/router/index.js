@@ -173,6 +173,24 @@ export const rotas = [
     meta: { titulo: 'Editar curso', layout: 'admin', requerAdmin: true },
   },
   {
+    path: '/admin/workshops',
+    name: 'admin-workshops',
+    component: () => import('../paginas/admin/PaginaWorkshops.vue'),
+    meta: { titulo: 'Workshops', layout: 'admin', requerAdmin: true },
+  },
+  {
+    path: '/admin/workshops/novo',
+    name: 'admin-workshop-novo',
+    component: () => import('../paginas/admin/PaginaEditorWorkshop.vue'),
+    meta: { titulo: 'Novo workshop', layout: 'admin', requerAdmin: true },
+  },
+  {
+    path: '/admin/workshops/:id',
+    name: 'admin-workshop',
+    component: () => import('../paginas/admin/PaginaEditorWorkshop.vue'),
+    meta: { titulo: 'Editar workshop', layout: 'admin', requerAdmin: true },
+  },
+  {
     path: '/admin/pedidos',
     name: 'admin-pedidos',
     component: () => import('../paginas/admin/PaginaPedidos.vue'),

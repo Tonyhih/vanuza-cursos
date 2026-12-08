@@ -52,3 +52,10 @@
   border-top: var(--filete-ouro);
   margin: var(--esp-3) 0 0;
 }
+
+/* Elementos que não fazem sentido no papel (botões, filtros, navegação). */
+@media print {
+  .nao-imprimir {
+    display: none !important;
+  }
+}

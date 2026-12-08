@@ -10,7 +10,8 @@ const props = defineProps({
   tipo: {
     type: String,
     default: 'text',
-    validator: (valor) => ['text', 'email', 'tel', 'password', 'number', 'url'].includes(valor),
+    validator: (valor) =>
+      ['text', 'email', 'tel', 'password', 'number', 'url', 'date', 'time'].includes(valor),
   },
   ajuda: { type: String, default: '' },
   erro: { type: String, default: '' },

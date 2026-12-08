@@ -208,4 +208,18 @@ watch(
     padding: var(--esp-8) var(--esp-12) var(--esp-16);
   }
 }
+
+/* Impressão (ex.: lista de inscritos): só o conteúdo, sem navegação. */
+@media print {
+  .admin__topo-movel,
+  .admin__veu,
+  .admin__lateral {
+    display: none !important;
+  }
+
+  .admin__conteudo {
+    margin-left: 0;
+    padding: 0;
+  }
+}
 </style>
