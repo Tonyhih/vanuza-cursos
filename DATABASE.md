@@ -1,6 +1,6 @@
 # DATABASE — Vanuza Cursos
 
-> **Estado:** v0.1, à espera de aprovação
+> **Estado:** v0.2, aprovado (decisões B1–B6 aceites)
 > **Fonte de verdade** do modelo de dados. Depende de `PRD.md` (v0.3) e `ARCHITECTURE.md` (v0.2).
 > Princípio: guardar só o que as jornadas do PRD precisam, sem duplicação desnecessária e sem otimizações antecipadas.
 > **[DECISÃO Bx]** marca o que precisa de aprovação (resumo na secção 13).
@@ -512,7 +512,7 @@ Os testes automáticos criam os seus próprios dados em memória e não usam est
 
 ---
 
-## 13. Decisões que precisam de aprovação
+## 13. Decisões (aprovadas)
 
 | ID | Decisão | Proposta |
 |----|---------|----------|
@@ -521,4 +521,4 @@ Os testes automáticos criam os seus próprios dados em memória e não usam est
 | **B3** | Pesquisa de alunos | Pesquisa simples sem índice de texto até 10 000 alunos. |
 | **B4** | Lei de protecção de dados | Confirmar com um jurista as obrigações junto da APD antes do lançamento. |
 | **B5** | Prazos de conservação | Participantes de workshops apagados 12 meses após o evento; pedidos pendentes cancelados após 30 dias. |
-| **B6** | Cópias de segurança | Semanais e manuais, cifradas, fora do GitHub; teste de reposição mensal. Quem fica responsável? |
+| **B6** | Cópias de segurança | ✅ Semanais e manuais, cifradas, fora do GitHub; teste de reposição mensal. Responsável: o dono do projeto (conta GitHub `Tonyhih`). |

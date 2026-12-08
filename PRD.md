@@ -163,7 +163,7 @@ Prioridade: **M** = obrigatório no MVP, **S** = desejável no MVP se couber, **
 ### 5.4 Compra e acesso
 | ID | Requisito | Prior. |
 |----|-----------|--------|
-| RF-19 | Criar pedido de compra de um curso, com referência única (ex.: `CUR-2026-000123`). | M |
+| RF-19 | Criar pedido de compra de um curso, com referência única e aleatória (ex.: `CUR-7K3M9P`; ver DATABASE.md B2). | M |
 | RF-20 | Depois de criar o pedido, mostrar o resumo (curso, valor, referência) e o botão "Combinar pagamento no WhatsApp", que abre `wa.me` com o número configurado e uma mensagem preenchida (nome, curso, valor, referência). A plataforma **não mostra dados bancários** nem recebe pagamentos. | M |
 | RF-21 | O mesmo botão está disponível em "Os meus pedidos" enquanto o pedido estiver pendente. | M |
 | RF-22 | Ao confirmar, a administradora indica a forma de pagamento (`transferência`, `Multicaixa Express`, `numerário`, `outro`) e, se quiser, uma nota interna. O aluno não vê a nota interna. | M |

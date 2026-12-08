@@ -217,7 +217,7 @@ Se a API não responder na build (arranque a frio), o script tenta durante até 
 
 ### 5.1 Estilo
 - REST com JSON, prefixo `/api`. Detalhes de rotas, formatos e erros no `API.md`.
-- Grupos: `/api/saude`, `/api/auth`, `/api/publico` (sem sessão), `/api/eu` (aluno com sessão), `/api/admin` (só administradora), `/api/certificados/verificar/:codigo` (público).
+- Grupos: `/api/saude`, `/api/auth`, `/api/publico` (sem sessão), `/api/eu` (aluno com sessão), `/api/admin` (só administradora), `/api/publico/certificados/:codigo` (verificação pública).
 - Respostas de erro sempre no mesmo formato: `{ "erro": { "codigo": "…", "mensagem": "…", "detalhes": [...] } }`.
 
 ### 5.2 Módulos de domínio

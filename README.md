@@ -11,6 +11,6 @@ O projeto segue o fluxo de vibecoding em `.claude/skills/vibecoding/` (20 etapas
 | [PRD.md](PRD.md) | v0.3 |
 | [DESIGN.md](DESIGN.md) | v0.2, aprovado |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | v0.2, aprovado |
-| [DATABASE.md](DATABASE.md) | v0.1 |
-| API.md | por fazer (etapa 5) |
+| [DATABASE.md](DATABASE.md) | v0.2, aprovado |
+| [API.md](API.md) | v0.1 |
 | AGENTS.md | por fazer (etapa 6) |
