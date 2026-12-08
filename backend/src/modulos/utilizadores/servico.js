@@ -15,7 +15,7 @@ export async function atualizarPerfil(id, alteracoes) {
   const utilizador = await Utilizador.findByIdAndUpdate(
     id,
     { $set: alteracoes },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   ).lean();
   if (!utilizador) throw new ErroApp(404, 'NAO_ENCONTRADO', 'O recurso pedido não existe.');
   return utilizadorProprio(utilizador);
@@ -34,7 +34,7 @@ export async function mudarPalavraPasse(id, { palavraPasseAtual, novaPalavraPass
   const atualizado = await Utilizador.findByIdAndUpdate(
     id,
     { $set: { hashPalavraPasse: await gerarHash(novaPalavraPasse) }, $inc: { versaoToken: 1 } },
-    { new: true },
+    { returnDocument: 'after' },
   ).lean();
   return { id: String(atualizado._id), versaoToken: atualizado.versaoToken };
 }

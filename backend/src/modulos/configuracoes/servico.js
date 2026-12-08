@@ -11,7 +11,7 @@ export async function obterConfiguracoes() {
   return Configuracoes.findOneAndUpdate(
     { _id: ID_CONFIGURACOES },
     { $setOnInsert: { ...CONFIGURACOES_PADRAO, __v: 0 } },
-    { upsert: true, new: true, lean: true, setDefaultsOnInsert: false },
+    { upsert: true, returnDocument: 'after', lean: true, setDefaultsOnInsert: false },
   );
 }
 
@@ -28,7 +28,7 @@ export async function substituirConfiguracoes({ versao, ...dados }, utilizadorId
   const atualizado = await Configuracoes.findOneAndUpdate(
     { _id: ID_CONFIGURACOES, __v: versao },
     { $set, $unset, $inc: { __v: 1 } },
-    { new: true, lean: true, runValidators: true },
+    { returnDocument: 'after', lean: true, runValidators: true },
   );
   if (!atualizado) {
     throw new ErroApp(409, 'VERSAO_DESATUALIZADA', MENSAGENS.VERSAO_DESATUALIZADA);

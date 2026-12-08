@@ -163,13 +163,13 @@ Sem sessão. Respostas só com campos públicos. Podem ser guardadas em cache pe
 ### `GET /api/publico/catalogo`
 Tudo o que a landing page e a build precisam, numa só chamada.
 - `200` → `{ "dados": { "cursos": [CursoCartao], "workshops": [WorkshopCartao], "configuracoes": ConfiguracoesPublicas, "geradoEm": "…" } }`
-- `cursos`: publicados, ordenados por `destaque` desc, `ordem` asc. `workshops`: publicados com `data` ≥ hoje, por `data` asc.
+- `cursos`: publicados, ordenados por `destaque` desc, `ordem` asc (empate: publicados mais recentes primeiro). `workshops`: publicados com `data` ≥ hoje, por `data` asc.
 
 ### `GET /api/publico/cursos`
 - `200` → `{ "dados": [CursoCartao] }` (publicados; mesma ordem). Sem paginação (≤ 50 cursos).
 
 ### `GET /api/publico/cursos/:slug`
-- `200` → `{ "dados": CursoDetalhe }`. Curso não publicado ou inexistente → 404.
+- `200` → `{ "dados": CursoDetalhe }`. Curso não publicado ou inexistente → 404. O `slug` é insensível a maiúsculas; um `slug` com formato impossível também dá 404 (não 400), sem consultar a base de dados.
 
 ### `GET /api/publico/workshops?quando=futuros|passados`
 - Por omissão `futuros` (`data` ≥ hoje, `publicado`, por data asc). `passados`: `publicado`/`encerrado`, últimos 12, por data desc.

@@ -31,8 +31,8 @@ const app = criarApp(configTeste(), {
     app.get('/teste/cast', () => {
       throw new mongoose.Error.CastError('ObjectId', 'abc', '_id');
     });
-    app.get('/teste/mongoose', () => {
-      throw new Modelo({}).validateSync();
+    app.get('/teste/mongoose', async () => {
+      await new Modelo({}).validate();
     });
     app.get('/teste/duplicado-email', () => {
       throw Object.assign(new Error('E11000 duplicate key utilizadores'), {
