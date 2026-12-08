@@ -53,6 +53,19 @@ Os testes da API usam uma base MongoDB em memória (`mongodb-memory-server`), de
 
 O GitHub Actions (`.github/workflows/ci.yml`) corre formatação, lint, testes, build e auditoria de dependências em cada *push* e *pull request*.
 
+## Scripts de manutenção (API)
+
+Correm no computador da equipa, em `backend/`, contra a base de `MONGODB_URI` do `.env`.
+
+| Comando | O que faz |
+|---------|-----------|
+| `npm run criar-admin` | Cria a conta de administração (pede os dados no terminal). |
+| `npm run dados-exemplo` | Cria dados fictícios para desenvolvimento: 3 alunos, 3 cursos, 1 workshop, pedidos e um certificado. Os e-mails são `@exemplo.ao` e a palavra-passe é `exemplo-vanuza-2026`. Recusa produção (`NODE_ENV=production` ou a base `vanuza_cursos`) e uma base que já tenha cursos ou pedidos. Com `-- --limpar`, apaga primeiro todos os dados da base (exceto o registo das migrações). |
+| `npm run limpar-participantes` | Prazos de conservação (DATABASE.md 9.2): apaga o nome e a idade dos participantes dos workshops com mais de 12 meses e cancela os pedidos pendentes com mais de 30 dias. Correr uma vez por mês; pode repetir-se sem efeitos extra. |
+| `npm run eliminar-conta -- <email>` | Eliminação de conta a pedido (DATABASE.md 9.3), numa transação: anonimiza a conta, apaga os participantes dos seus pedidos (o histórico de pagamentos fica), revoga os certificados, retira os acessos e apaga os pedidos de recuperação. Pede confirmação (escrever `ELIMINAR`); `--sim` salta a pergunta. Não pode ser desfeito. Não elimina contas de administração. |
+
+Antes de `limpar-participantes` e `eliminar-conta` em produção, faça uma cópia de segurança (DATABASE.md 10).
+
 ## Variáveis de ambiente
 
 Os nomes e a explicação de cada variável estão em `backend/.env.example` e `frontend/.env.example`.
