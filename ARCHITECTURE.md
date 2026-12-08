@@ -58,7 +58,7 @@ flowchart LR
 |------------|--------|
 | **Vue 3** (`<script setup>`, Composition API) | Leve, simples de manter e alinhado com a stack já usada pelo dono do projeto. |
 | **Vite** | Build rápida; gera ficheiros estáticos para o GitHub Pages. |
-| **Vue Router 4** (modo *history*) | Endereços limpos (`/cursos/etiqueta-a-mesa`), necessários para partilhas e SEO (ver 4.3). |
+| **Vue Router** (versão atual, 5.x; modo *history*) | Endereços limpos (`/cursos/etiqueta-a-mesa`), necessários para partilhas e SEO (ver 4.3). |
 | **Pinia** | Estado global mínimo: sessão e configurações públicas. |
 | **CSS próprio com variáveis** (tokens do DESIGN.md) | O design é próprio e distinto. **Sem Bootstrap nem Tailwind** (ver A1). |
 | **@fontsource** (Cormorant Garamond, Poppins) | Fontes servidas pela própria aplicação, só os 6 pesos do DESIGN.md. |
@@ -69,7 +69,7 @@ flowchart LR
 | Tecnologia | Porquê |
 |------------|--------|
 | **Node.js 24 LTS** + **Express 5** | Simples, conhecido, suporta erros assíncronos nativamente. |
-| **Mongoose 8** | Esquemas, validação e índices declarados no código; transações. |
+| **Mongoose** (versão atual estável) | Esquemas, validação e índices declarados no código; transações. |
 | **Zod** | Validação de todas as entradas; descarta campos não previstos. |
 | **bcrypt** (custo 12) | Hash das palavras-passe. |
 | **jsonwebtoken** (HS256) | Tokens de sessão (ver 7). |
@@ -440,7 +440,7 @@ flowchart LR
 |-------|-----------|--------------------------|
 | **Unitários (API)** | `node:test` | Regras de negócio puras: referências de pedido, extração do ID do YouTube, cálculo de progresso, validação da idade na sessão, vagas. |
 | **Integração (API)** | `node:test` + `supertest` + `mongodb-memory-server` | Cada endpoint: sucesso, validação (400), 401, 403, posse (outro aluno), conflitos (409). Testes obrigatórios de segurança: `idVideo` pago nunca sai para não inscritos; registo ignora `papel`; aluno recebe 403 em `/api/admin`; confirmação não ultrapassa vagas (incluindo concorrência); token antigo deixa de funcionar após mudar a palavra-passe. |
-| **Unitários / componentes (front)** | Vitest + Vue Test Utils | Utilitários (Kz, datas, WhatsApp, YouTube), cliente HTTP, guardas de rota, componentes base com estados. |
+| **Unitários / componentes (front)** | Vitest + Vue Test Utils + jsdom | Utilitários (Kz, datas, WhatsApp, YouTube), cliente HTTP, guardas de rota, componentes base com estados. |
 | **Ponta a ponta** | Playwright (telemóvel 360 px e desktop) | J1+J2 (descobrir → pedido → botão WhatsApp), confirmação pela admin → aluno vê a aula, J6 (workshop), J7 (certificado), landing com API indisponível. Correm localmente e no CI contra a API com BD em memória. |
 | **Qualidade** | ESLint (+ plugin Vue), Prettier, Lighthouse CI (opcional) | Lint e formatação obrigatórios no CI. |
 
