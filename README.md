@@ -66,6 +66,20 @@ Correm no computador da equipa, em `backend/`, contra a base de `MONGODB_URI` do
 
 Antes de `limpar-participantes` e `eliminar-conta` em produção, faça uma cópia de segurança (DATABASE.md 10).
 
+## Publicação do site (GitHub Pages)
+
+O workflow `.github/workflows/deploy-frontend.yml` publica o site em cada push para `main`, todos os dias às 05h00 de Luanda (para atualizar o catálogo e as páginas de partilha) e manualmente em Actions → "Publicar site" → "Run workflow".
+
+Depois de `npm run build`, `npm run paginas-partilha` (em `frontend/`) pede o catálogo à API e gera na pasta `dist/`:
+
+- `catalogo.json`: cursos e workshops publicados e as configurações públicas. A landing mostra-o logo, mesmo com a API a acordar;
+- `index.html` próprio para a landing, `/cursos/`, `/workshops/` e cada curso e workshop publicado, com título, descrição e imagem para as pré-visualizações no WhatsApp, Facebook e outras redes (Open Graph);
+- `404.html` (as restantes rotas abrem na aplicação), `sitemap.xml` e `robots.txt`.
+
+Se a API não responder em 3 minutos, usa o `catalogo.json` já publicado e a publicação continua.
+
+Para ativar (F14): repositório público, Settings → Pages → "GitHub Actions", e as variáveis do repositório (Settings → Secrets and variables → Actions → Variables) `VITE_API_URL`, `VITE_BASE` e `VITE_URL_SITE`. Sem `VITE_URL_SITE`, o workflow não corre.
+
 ## Variáveis de ambiente
 
 Os nomes e a explicação de cada variável estão em `backend/.env.example` e `frontend/.env.example`.

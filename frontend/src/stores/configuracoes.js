@@ -27,7 +27,7 @@ function lerGuardadas() {
 /**
  * Configurações públicas do site (DATABASE.md 4.7; ARCHITECTURE 4.4): mostra de imediato a
  * última versão conhecida e atualiza-a com GET /api/publico/configuracoes
- * (stale-while-revalidate). Em F13 a primeira versão passa a vir também do catalogo.json.
+ * (stale-while-revalidate). Na primeira visita chegam também com o catalogo.json da build.
  */
 export const useConfiguracoes = defineStore('configuracoes', () => {
   const inicial = { ...PADRAO, ...lerGuardadas() };

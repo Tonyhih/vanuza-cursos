@@ -6,7 +6,7 @@ import { useConfiguracoes } from './configuracoes.js';
 /** Última versão recebida, para a landing não esperar pela API (ARCHITECTURE 4.4). */
 export const CHAVE_CATALOGO = 'vanuza-cursos.catalogo';
 
-/** Ficheiro gerado na build (F12). Até lá não existe e é ignorado. */
+/** Gerado na build por scripts/gerar-paginas-partilha.js; localmente não existe e é ignorado. */
 const URL_ESTATICO = `${import.meta.env.BASE_URL}catalogo.json`;
 
 function lerGuardado() {

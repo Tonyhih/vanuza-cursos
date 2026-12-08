@@ -143,6 +143,21 @@ describe('Landing e catálogo', () => {
     expect(whatsapp.attributes('href')).toMatch(/^https:\/\/wa\.me\/244923456789/);
   });
 
+  it('API em baixo: a landing mostra os cursos do catalogo.json, sem erro', async () => {
+    const semLigacao = () => Promise.reject(new TypeError('Failed to fetch'));
+    vi.stubGlobal(
+      'fetch',
+      simularApi([
+        ['GET', /^\/catalogo\.json$/, respostaApi(200, catalogo([CARTAO_PUBLICO, ...OUTROS]))],
+        ['GET', /^\/api\//, semLigacao],
+      ]),
+    );
+    const { wrapper } = await montarApp('/');
+    await esperar(() => wrapper.findAll('#cursos article').length === 3);
+    expect(wrapper.find('#cursos').text()).toContain(CARTAO_PUBLICO.titulo);
+    expect(wrapper.text()).not.toContain('Não foi possível carregar');
+  });
+
   it('a API responde mas o catálogo falha: erro com "Tentar de novo"', async () => {
     let resposta = erroApi(500, 'ERRO_INTERNO', 'Falhou.');
     vi.stubGlobal(

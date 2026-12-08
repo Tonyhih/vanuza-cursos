@@ -9,6 +9,16 @@ import {
 } from '../src/modulos/manutencao/dadosExemplo.js';
 import { ErroApp } from '../src/utilitarios/erros.js';
 
+/** Singular e plural de cada tipo, para o resumo. */
+const NOMES = {
+  alunos: ['aluno', 'alunos'],
+  cursos: ['curso', 'cursos'],
+  workshops: ['workshop', 'workshops'],
+  pedidos: ['pedido', 'pedidos'],
+  inscricoes: ['inscrição', 'inscrições'],
+  certificados: ['certificado', 'certificados'],
+};
+
 try {
   // Primeiro a verificação, sem tocar na base.
   verificarDestino({ ambiente: process.env.NODE_ENV ?? 'development', base: '' });
@@ -20,7 +30,7 @@ try {
   });
   process.stdout.write(
     `Dados de exemplo criados: ${Object.entries(criados)
-      .map(([tipo, n]) => `${n} ${tipo}`)
+      .map(([tipo, n]) => `${n} ${NOMES[tipo][n === 1 ? 0 : 1]}`)
       .join(', ')}.\n` +
       `Entre com maria@exemplo.ao (ou admin@exemplo.ao) e a palavra-passe ${PALAVRA_PASSE_EXEMPLO}.\n`,
   );
