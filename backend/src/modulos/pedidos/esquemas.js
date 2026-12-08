@@ -3,9 +3,18 @@ import { camposPaginacao } from '../../utilitarios/paginacao.js';
 import { esquemaObjectId } from '../cursos/esquemas.js';
 import { ESTADOS_PEDIDO, FORMAS_PAGAMENTO } from './modelo.js';
 
-/** POST /api/eu/pedidos (API.md 6). Workshops chegam na F9; nunca há preço no corpo. */
+/** POST /api/eu/pedidos (API.md 6). Nunca há preço no corpo: é lido no servidor. */
 export const esquemaCriarPedido = z.discriminatedUnion('tipo', [
   z.strictObject({ tipo: z.literal('curso'), cursoId: esquemaObjectId }),
+  z.strictObject({
+    tipo: z.literal('workshop'),
+    workshopId: esquemaObjectId,
+    sessaoId: esquemaObjectId,
+    participante: z.strictObject({
+      nome: z.string().trim().min(2).max(80),
+      idade: z.number().int().min(0).max(120).optional(),
+    }),
+  }),
 ]);
 
 const TIPOS = ['curso', 'workshop'];

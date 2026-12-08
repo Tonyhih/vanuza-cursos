@@ -8,14 +8,18 @@ import {
   PREFIXOS_PEDIDO,
 } from '../../utilitarios/referencias.js';
 import { registar } from '../../utilitarios/registo.js';
-import { emailPedidoConfirmado } from '../../servicos/modelosEmail.js';
+import { dataHoraLuanda } from '../../utilitarios/datas.js';
+import { emailInscricaoConfirmada, emailPedidoConfirmado } from '../../servicos/modelosEmail.js';
 import { Curso } from '../cursos/modelo.js';
 import { Inscricao, PROGRESSO_INICIAL } from '../inscricoes/modelo.js';
 import { Utilizador } from '../utilizadores/modelo.js';
+import { inscricoesAbertas, localCompleto, Workshop } from '../workshops/modelo.js';
 import { Pedido, pedidoAdmin, pedidoAluno } from './modelo.js';
 
 const pedidoNaoEncontrado = () => new ErroApp(404, 'NAO_ENCONTRADO', 'Este pedido não existe.');
 const cursoNaoEncontrado = () => new ErroApp(404, 'NAO_ENCONTRADO', 'Este curso não existe.');
+const workshopNaoEncontrado = () => new ErroApp(404, 'NAO_ENCONTRADO', 'Este workshop não existe.');
+const sessaoEsgotada = () => new ErroApp(409, 'SESSAO_ESGOTADA', 'Esta sessão já não tem vagas.');
 
 const MENSAGENS_ESTADO = {
   confirmado: 'Este pedido já foi confirmado.',
@@ -50,15 +54,62 @@ async function cursosDosPedidos(pedidos) {
   );
 }
 
-async function paraAluno(pedidos) {
-  const cursos = await cursosDosPedidos(pedidos);
-  return pedidos.map((pedido) =>
-    pedidoAluno(pedido, { curso: cursos.get(String(pedido.cursoId)) ?? null }),
-  );
+/** Workshops atuais dos pedidos, por id (com as sessões, para encontrar a de cada pedido). */
+async function workshopsDosPedidos(pedidos) {
+  const ids = [...new Set(pedidos.filter((p) => p.workshopId).map((p) => String(p.workshopId)))];
+  if (!ids.length) return new Map();
+  const workshops = await Workshop.find({ _id: mongoose.trusted({ $in: ids }) })
+    .select('slug titulo data local estado sessoes')
+    .lean();
+  return new Map(workshops.map((workshop) => [String(workshop._id), workshop]));
 }
 
-async function paraAdmin(pedidos) {
-  const cursos = await cursosDosPedidos(pedidos);
+/**
+ * Devolve uma função que dá, para cada pedido, o curso ou o workshop e a sessão atuais
+ * (null se já não existirem: a descricaoItem mantém o histórico legível).
+ */
+async function relacionadosDosPedidos(pedidos) {
+  const [cursos, workshops] = await Promise.all([
+    cursosDosPedidos(pedidos),
+    workshopsDosPedidos(pedidos),
+  ]);
+  return (pedido) => {
+    if (pedido.tipo !== 'workshop') return { curso: cursos.get(String(pedido.cursoId)) ?? null };
+    const workshop = workshops.get(String(pedido.workshopId));
+    const sessao = workshop?.sessoes.find((s) => String(s._id) === String(pedido.sessaoId));
+    return {
+      workshop: workshop
+        ? {
+            slug: workshop.slug,
+            titulo: workshop.titulo,
+            data: workshop.data,
+            estado: workshop.estado,
+            local: localCompleto(workshop.local),
+          }
+        : null,
+      sessao: sessao
+        ? {
+            id: String(sessao._id),
+            publico: sessao.publico,
+            inicio: sessao.inicio,
+            fim: sessao.fim,
+          }
+        : null,
+    };
+  };
+}
+
+async function paraAluno(pedidos) {
+  const relacionados = await relacionadosDosPedidos(pedidos);
+  return pedidos.map((pedido) => pedidoAluno(pedido, relacionados(pedido)));
+}
+
+/**
+ * PedidoAdmin de uma lista de pedidos, com o aluno e quem decidiu.
+ * @param {Array<Record<string, any>>} pedidos objetos lean
+ */
+export async function paraAdmin(pedidos) {
+  const relacionados = await relacionadosDosPedidos(pedidos);
   const idsUtilizadores = [
     ...new Set(pedidos.flatMap((p) => [p.alunoId, p.decididoPor].filter(Boolean).map(String))),
   ];
@@ -68,7 +119,7 @@ async function paraAdmin(pedidos) {
   const porId = new Map(utilizadores.map((u) => [String(u._id), u]));
   return pedidos.map((pedido) =>
     pedidoAdmin(pedido, {
-      curso: cursos.get(String(pedido.cursoId)) ?? null,
+      ...relacionados(pedido),
       aluno: porId.get(String(pedido.alunoId)) ?? null,
       decisor: pedido.decididoPor ? (porId.get(String(pedido.decididoPor)) ?? null) : null,
     }),
@@ -128,6 +179,120 @@ export async function criarPedidoCurso(alunoId, { cursoId }) {
     }
     throw erro;
   }
+}
+
+/** Nome do participante para comparar duplicados: sem acentos, maiúsculas nem espaços a mais. */
+const chaveNome = (nome) =>
+  String(nome ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** "Workshop Etiqueta — Adultos, 28/11/2026 14h00" (fotografia para o histórico). */
+function descricaoWorkshop(workshop, sessao) {
+  const titulo = /^workshop\b/i.test(workshop.titulo)
+    ? workshop.titulo
+    : `Workshop ${workshop.titulo}`;
+  return `${titulo} — ${sessao.publico}, ${dataHoraLuanda(sessao.inicio)}`.slice(0, 200);
+}
+
+/**
+ * Cria um pedido de lugar num workshop (API.md 6). Um pedido pendente não reserva vaga
+ * (decisão C1): a vaga só é ocupada na confirmação.
+ * @param {string} alunoId
+ * @param {{ workshopId: string, sessaoId: string, participante: { nome: string, idade?: number } }} dados
+ */
+export async function criarPedidoWorkshop(alunoId, { workshopId, sessaoId, participante }) {
+  const workshop = await Workshop.findOne({
+    _id: workshopId,
+    estado: mongoose.trusted({ $ne: 'rascunho' }),
+  }).lean();
+  if (!workshop) throw workshopNaoEncontrado();
+  const sessao = workshop.sessoes.find((s) => String(s._id) === sessaoId);
+  if (!sessao) throw new ErroApp(404, 'NAO_ENCONTRADO', 'Esta sessão não existe.');
+
+  if (!inscricoesAbertas(workshop, sessao)) {
+    throw new ErroApp(
+      409,
+      'INSCRICOES_FECHADAS',
+      workshop.estado === 'cancelado'
+        ? 'Este workshop foi cancelado.'
+        : 'As inscrições para esta sessão estão fechadas.',
+    );
+  }
+  if (sessao.vagasOcupadas >= sessao.vagas) throw sessaoEsgotada();
+
+  if (Number.isInteger(sessao.idadeMin)) {
+    const { idade } = participante;
+    if (!Number.isInteger(idade) || idade < sessao.idadeMin || idade > sessao.idadeMax) {
+      throw new ErroApp(
+        422,
+        'REGRA_NEGOCIO',
+        `Esta sessão é para participantes dos ${sessao.idadeMin} aos ${sessao.idadeMax} anos.`,
+        [
+          {
+            campo: 'participante.idade',
+            mensagem: !Number.isInteger(idade)
+              ? 'Indique a idade do participante.'
+              : `A idade tem de estar entre ${sessao.idadeMin} e ${sessao.idadeMax} anos.`,
+          },
+        ],
+      );
+    }
+  }
+
+  // Sem pedido pendente ou confirmado igual: mesma conta, sessão e participante.
+  const existentes = await Pedido.find({
+    alunoId,
+    sessaoId,
+    estado: mongoose.trusted({ $in: ['pendente', 'confirmado'] }),
+  })
+    .select('referencia participante estado')
+    .lean();
+  const igual = existentes.find(
+    (pedido) => chaveNome(pedido.participante?.nome) === chaveNome(participante.nome),
+  );
+  if (igual) {
+    throw new ErroApp(
+      409,
+      'PEDIDO_PENDENTE_EXISTE',
+      igual.estado === 'confirmado'
+        ? `${participante.nome} já está inscrito(a) nesta sessão (${igual.referencia}).`
+        : `Já tem um pedido pendente para ${participante.nome} nesta sessão (${igual.referencia}).`,
+      [{ referencia: igual.referencia }],
+    );
+  }
+
+  const pedido = await comReferenciaUnica(PREFIXOS_PEDIDO.workshop, (referencia) =>
+    Pedido.create({
+      referencia,
+      tipo: 'workshop',
+      alunoId,
+      workshopId: workshop._id,
+      sessaoId: sessao._id,
+      participante: {
+        nome: participante.nome,
+        ...(Number.isInteger(participante.idade) ? { idade: participante.idade } : {}),
+      },
+      descricaoItem: descricaoWorkshop(workshop, sessao),
+      valorKz: sessao.precoKz,
+      estado: 'pendente',
+    }),
+  );
+  return (await paraAluno([pedido.toObject()]))[0];
+}
+
+/**
+ * POST /api/eu/pedidos: curso ou workshop.
+ * @param {string} alunoId
+ * @param {Record<string, any>} dados validados por esquemaCriarPedido
+ */
+export async function criarPedido(alunoId, dados) {
+  return dados.tipo === 'workshop'
+    ? criarPedidoWorkshop(alunoId, dados)
+    : criarPedidoCurso(alunoId, dados);
 }
 
 /**
@@ -265,9 +430,11 @@ export async function obterPedidoAdmin(textoReferencia) {
 }
 
 /**
- * Confirma um pedido pendente (DATABASE.md 7): numa transação, o pedido passa a confirmado e a
- * inscrição é criada ou reativada. O e-mail só é enviado depois de gravar, e a sua falha não
- * desfaz nada.
+ * Confirma um pedido pendente (DATABASE.md 7): numa transação, o pedido passa a confirmado e
+ * - curso: a inscrição é criada ou reativada;
+ * - workshop: a sessão ganha uma vaga ocupada, numa atualização atómica que só passa se ainda
+ *   houver vaga; sem vaga, 409 SESSAO_ESGOTADA e o pedido continua pendente.
+ * O e-mail só é enviado depois de gravar, e a sua falha não desfaz nada.
  * @param {string} textoReferencia
  * @param {{ formaPagamento: string, notaInterna?: string }} dados
  * @param {string} adminId
@@ -296,12 +463,9 @@ export async function confirmarPedido(textoReferencia, dados, adminId, servicoEm
         { returnDocument: 'after', lean: true, session: sessao, runValidators: true },
       );
       if (!pedido) return;
-      if (pedido.tipo !== 'curso') {
-        throw new ErroApp(
-          422,
-          'REGRA_NEGOCIO',
-          'Os pedidos de workshops chegam numa fase seguinte.',
-        );
+      if (pedido.tipo === 'workshop') {
+        await ocuparVaga(pedido, sessao);
+        return;
       }
       // Cria a inscrição ou reativa a que já existia (mantém o progresso).
       await Inscricao.updateOne(
@@ -330,15 +494,79 @@ export async function confirmarPedido(textoReferencia, dados, adminId, servicoEm
   return resposta;
 }
 
+/**
+ * Ocupa a vaga de um pedido de workshop, dentro da transação da confirmação. O filtro só
+ * encontra a sessão se ainda houver vaga: duas confirmações para a última vaga não passam ambas.
+ */
+async function ocuparVaga(pedido, sessao) {
+  // As vagas são lidas na mesma transação: uma escrita concorrente no workshop provoca um
+  // WriteConflict e a transação é repetida com os valores novos.
+  const workshop = await Workshop.findOne({
+    _id: pedido.workshopId,
+    estado: mongoose.trusted({ $ne: 'cancelado' }),
+  })
+    .select('sessoes._id sessoes.vagas')
+    .session(sessao)
+    .lean();
+  const vagas = workshop?.sessoes.find((s) => String(s._id) === String(pedido.sessaoId))?.vagas;
+  if (!Number.isInteger(vagas)) {
+    throw new ErroApp(
+      409,
+      'INSCRICOES_FECHADAS',
+      'Esta sessão já não existe ou o workshop foi cancelado.',
+    );
+  }
+  const { modifiedCount } = await Workshop.updateOne(
+    {
+      _id: pedido.workshopId,
+      sessoes: mongoose.trusted({
+        $elemMatch: { _id: pedido.sessaoId, vagasOcupadas: { $lt: vagas } },
+      }),
+    },
+    { $inc: { 'sessoes.$.vagasOcupadas': 1 } },
+    { session: sessao },
+  );
+  if (modifiedCount === 1) return;
+  throw new ErroApp(
+    409,
+    'SESSAO_ESGOTADA',
+    'Esta sessão já está esgotada. O pedido continua pendente: combine com o aluno outra sessão ou rejeite-o.',
+  );
+}
+
+/** Liberta a vaga de um pedido de workshop confirmado (nunca abaixo de 0). */
+async function libertarVaga(pedido, sessao) {
+  await Workshop.updateOne(
+    {
+      _id: pedido.workshopId,
+      sessoes: mongoose.trusted({
+        $elemMatch: { _id: pedido.sessaoId, vagasOcupadas: { $gt: 0 } },
+      }),
+    },
+    { $inc: { 'sessoes.$.vagasOcupadas': -1 } },
+    { session: sessao },
+  );
+}
+
 /** E-mail "pedido confirmado" (T7.4). Não espera nem falha o pedido HTTP. */
 function avisarConfirmacao(pedido, servicoEmail, config) {
   if (!pedido.aluno?.email) return;
-  const mensagem = emailPedidoConfirmado({
-    nome: pedido.aluno.nome,
-    descricaoItem: pedido.descricaoItem,
-    referencia: pedido.referencia,
-    link: `${config.URL_SITE}/conta/cursos`,
-  });
+  const mensagem =
+    pedido.tipo === 'workshop'
+      ? emailInscricaoConfirmada({
+          nome: pedido.aluno.nome,
+          descricaoItem: pedido.descricaoItem,
+          referencia: pedido.referencia,
+          participante: pedido.participante?.nome ?? '',
+          local: pedido.workshop?.local ?? null,
+          link: `${config.URL_SITE}/conta/workshops`,
+        })
+      : emailPedidoConfirmado({
+          nome: pedido.aluno.nome,
+          descricaoItem: pedido.descricaoItem,
+          referencia: pedido.referencia,
+          link: `${config.URL_SITE}/conta/cursos`,
+        });
   Promise.resolve()
     .then(() =>
       servicoEmail.enviar({
@@ -367,25 +595,42 @@ export async function rejeitarPedido(textoReferencia, { motivo }, adminId) {
 }
 
 /**
- * Cancela um pedido pendente. Um curso confirmado não se cancela: retira-se o acesso (F8).
- * Workshops confirmados (libertar a vaga) chegam na F9.
+ * Cancela um pedido pendente, ou anula uma inscrição confirmada num workshop (numa transação,
+ * libertando a vaga). Um curso confirmado não se cancela: retira-se o acesso (F8).
  */
 export async function cancelarPedidoAdmin(textoReferencia, { motivo }, adminId) {
   const referencia = referenciaOu404(textoReferencia);
-  const pedido = await Pedido.findOneAndUpdate(
-    { referencia, estado: 'pendente' },
-    {
-      $set: {
-        estado: 'cancelado',
-        canceladoPor: 'admin',
-        decididoPor: adminId,
-        decididoEm: new Date(),
-        ...(motivo ? { motivo } : {}),
-      },
+  const alteracao = {
+    $set: {
+      estado: 'cancelado',
+      canceladoPor: 'admin',
+      decididoPor: adminId,
+      decididoEm: new Date(),
+      ...(motivo ? { motivo } : {}),
     },
-    { returnDocument: 'after', lean: true, runValidators: true },
-  );
-  if (pedido) return (await paraAdmin([pedido]))[0];
+  };
+  let pedido = null;
+  const sessao = await mongoose.startSession();
+  try {
+    await sessao.withTransaction(async () => {
+      pedido = await Pedido.findOneAndUpdate(
+        {
+          referencia,
+          $or: [{ estado: 'pendente' }, { estado: 'confirmado', tipo: 'workshop' }],
+        },
+        alteracao,
+        // A versão anterior diz se o pedido estava confirmado (e ocupava uma vaga).
+        { returnDocument: 'before', lean: true, runValidators: true, session: sessao },
+      );
+      if (pedido?.estado === 'confirmado') await libertarVaga(pedido, sessao);
+    });
+  } finally {
+    await sessao.endSession();
+  }
+  if (pedido) {
+    const atual = await Pedido.findById(pedido._id).lean();
+    return (await paraAdmin([atual]))[0];
+  }
 
   const existente = await Pedido.findOne({ referencia }).select('estado tipo').lean();
   if (!existente) throw pedidoNaoEncontrado();

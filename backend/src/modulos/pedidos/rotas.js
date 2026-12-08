@@ -20,7 +20,7 @@ export function criarRotasPedidosAluno() {
   const comReferencia = validar({ params: esquemaReferencia });
 
   rotas.post('/', limites.pedidos(), validar({ body: esquemaCriarPedido }), async (req, res) => {
-    res.status(201).json({ dados: await servico.criarPedidoCurso(req.utilizador.id, req.body) });
+    res.status(201).json({ dados: await servico.criarPedido(req.utilizador.id, req.body) });
   });
 
   rotas.get('/', validar({ query: esquemaListaPedidosAluno }), async (req, res) => {

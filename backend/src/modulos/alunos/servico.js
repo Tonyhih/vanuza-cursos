@@ -4,7 +4,8 @@ import { blocoPaginacao, saltar } from '../../utilitarios/paginacao.js';
 import { regexSemAcentos } from '../../utilitarios/pesquisa.js';
 import { Curso } from '../cursos/modelo.js';
 import { Inscricao, PROGRESSO_INICIAL } from '../inscricoes/modelo.js';
-import { Pedido, pedidoAdmin } from '../pedidos/modelo.js';
+import { Pedido } from '../pedidos/modelo.js';
+import { paraAdmin } from '../pedidos/servico.js';
 import { calcularPercentagem, idsAulas } from '../progresso/servico.js';
 import { Utilizador } from '../utilizadores/modelo.js';
 
@@ -113,14 +114,7 @@ export async function obterAluno(id) {
   return {
     ...alunoResumo(aluno, inscricoes.filter((i) => i.ativa).length),
     inscricoes: inscricoes.map((inscricao) => inscricaoFicha(inscricao, cursoDe(inscricao))),
-    pedidos: pedidos.map((pedido) => {
-      const curso = cursoDe(pedido);
-      return pedidoAdmin(pedido, {
-        curso: curso ? { slug: curso.slug, titulo: curso.titulo } : null,
-        aluno,
-        decisor: null,
-      });
-    }),
+    pedidos: await paraAdmin(pedidos),
     // Certificados chegam na F10.
     certificados: [],
   };
