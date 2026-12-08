@@ -58,3 +58,20 @@ export const linkYoutube = (id) => `https://www.youtube.com/watch?v=${id}`;
 export function esconderImagem(evento) {
   evento.target.style.visibility = 'hidden';
 }
+
+/** Capa de um curso: a imagem escolhida ou, se não houver, a miniatura do vídeo de apresentação. */
+export function capaCurso(curso) {
+  if (curso?.imagemCapaUrl) return curso.imagemCapaUrl;
+  return curso?.idVideoApresentacao ? miniaturaYoutube(curso.idVideoApresentacao) : null;
+}
+
+/**
+ * Endereço do leitor incorporado, sem cookies de seguimento até ao play (youtube-nocookie).
+ * @param {string} id
+ * @param {{ autoplay?: boolean }} [opcoes]
+ */
+export function incorporarYoutube(id, { autoplay = false } = {}) {
+  const parametros = new URLSearchParams({ rel: '0', modestbranding: '1', playsinline: '1' });
+  if (autoplay) parametros.set('autoplay', '1');
+  return `https://www.youtube-nocookie.com/embed/${id}?${parametros}`;
+}

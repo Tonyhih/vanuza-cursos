@@ -21,7 +21,7 @@ const sessao = useSessao();
       titulo="Ainda não tem cursos"
       texto="Escolha um curso e combine o pagamento connosco pelo WhatsApp."
     >
-      <Botao :para="{ name: 'inicio', hash: '#cursos' }">Ver cursos</Botao>
+      <Botao :para="{ name: 'cursos' }">Ver cursos</Botao>
     </EstadoVazio>
   </div>
 </template>

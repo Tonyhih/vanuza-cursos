@@ -5,7 +5,7 @@ defineProps({
   titulo: { type: String, required: true },
   texto: { type: String, default: '' },
   /** Nível do título: h3 por defeito; h2 quando vem logo a seguir ao h1 da página. */
-  nivel: { type: Number, default: 3, validator: (valor) => [2, 3].includes(valor) },
+  nivel: { type: Number, default: 3, validator: (valor) => [1, 2, 3].includes(valor) },
 });
 </script>
 

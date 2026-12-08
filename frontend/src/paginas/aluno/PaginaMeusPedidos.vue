@@ -15,7 +15,7 @@ import CabecalhoPagina from '../../componentes/layout/CabecalhoPagina.vue';
       titulo="Ainda não fez pedidos"
       texto="Quando pedir um curso, acompanha aqui o estado do pagamento."
     >
-      <Botao :para="{ name: 'inicio', hash: '#cursos' }">Ver cursos</Botao>
+      <Botao :para="{ name: 'cursos' }">Ver cursos</Botao>
     </EstadoVazio>
   </div>
 </template>

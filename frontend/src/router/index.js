@@ -1,10 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useSessao } from '../stores/sessao.js';
 import { decidirAcesso } from './guardas.js';
+import { aplicarTitulo } from '../composables/useTitulo.js';
 
 /**
  * Rotas da aplicação (PRD 7, ARCHITECTURE 4.1). As páginas carregam-se de forma diferida.
- * Meta: titulo, layout ('publico' | 'focado' | 'conta' | 'admin'), requerSessao, requerAdmin,
+ * Meta: titulo, descricao (meta description), layout ('publico' | 'focado' | 'conta' | 'admin'), requerSessao, requerAdmin,
  * apenasVisitantes, semNavAluno, semWhatsapp.
  */
 export const rotas = [
@@ -12,6 +13,24 @@ export const rotas = [
     path: '/',
     name: 'inicio',
     component: () => import('../paginas/publico/PaginaInicio.vue'),
+  },
+  {
+    path: '/cursos',
+    name: 'cursos',
+    component: () => import('../paginas/publico/PaginaCursos.vue'),
+    meta: {
+      titulo: 'Cursos',
+      descricao:
+        'Cursos online de etiqueta, protocolo e imagem pessoal. Veja o programa e uma aula de amostra grátis.',
+    },
+  },
+  {
+    path: '/cursos/:slug',
+    name: 'curso',
+    component: () => import('../paginas/publico/PaginaCurso.vue'),
+    // O título real (nome do curso) é aplicado pela página com useTitulo.
+    // Sem o botão flutuante de WhatsApp: no telemóvel a barra de compra ocupa o fundo.
+    meta: { titulo: 'Curso', semWhatsapp: true },
   },
   {
     path: '/privacidade',
@@ -132,8 +151,6 @@ export const rotas = [
   },
 ];
 
-const NOME_SITE = 'Vanuza Cursos';
-
 /**
  * @param {import('vue-router').RouterHistory} [historia]
  */
@@ -158,7 +175,7 @@ export function criarRouter(historia = createWebHistory(import.meta.env.BASE_URL
   });
 
   router.afterEach((para) => {
-    document.title = para.meta.titulo ? `${para.meta.titulo} | ${NOME_SITE}` : NOME_SITE;
+    aplicarTitulo(para.meta.titulo, para.meta.descricao);
   });
 
   return router;

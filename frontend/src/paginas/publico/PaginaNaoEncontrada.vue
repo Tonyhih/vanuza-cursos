@@ -14,9 +14,7 @@ import Botao from '../../componentes/base/Botao.vue';
       </p>
       <div class="nao-encontrada__acoes">
         <Botao :para="{ name: 'inicio' }">Ir para o início</Botao>
-        <Botao variante="secundario" :para="{ name: 'inicio', hash: '#cursos' }">
-          Ver cursos
-        </Botao>
+        <Botao variante="secundario" :para="{ name: 'cursos' }"> Ver cursos </Botao>
       </div>
     </div>
   </section>

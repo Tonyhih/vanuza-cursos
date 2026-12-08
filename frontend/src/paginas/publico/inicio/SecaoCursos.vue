@@ -1,12 +1,10 @@
 <script setup>
-// "Os nossos cursos" (DESIGN.md 12.1, ponto 3). Os cartões reais chegam em F6 (T6.3).
-import { onMounted } from 'vue';
-import Esqueleto from '../../../componentes/base/Esqueleto.vue';
-import AvisoArranque from '../../../componentes/estados/AvisoArranque.vue';
-import { useArranqueFrio } from '../../../composables/useArranqueFrio.js';
+// "Os nossos cursos" (DESIGN.md 12.1, ponto 3): até 3 cartões (destaques primeiro) e o catálogo.
+import { ArrowRight } from 'lucide-vue-next';
+import ListaCursos from '../../../componentes/cursos/ListaCursos.vue';
+import { useCatalogo } from '../../../stores/catalogo.js';
 
-const { verificar } = useArranqueFrio();
-onMounted(verificar);
+const catalogo = useCatalogo();
 </script>
 
 <template>
@@ -14,38 +12,32 @@ onMounted(verificar);
     <div class="contentor">
       <h2 id="titulo-cursos">Os nossos cursos</h2>
       <hr class="filete-titulo" />
-      <AvisoArranque class="cursos__aviso" />
-      <ul class="cursos__grelha" aria-busy="true">
-        <li v-for="n in 3" :key="n">
-          <Esqueleto forma="cartao" :linhas="2" />
-        </li>
-      </ul>
+      <ListaCursos class="cursos__lista" :limite="3" :nivel="3" />
+      <p v-if="catalogo.cursos.length" class="cursos__todos">
+        <RouterLink :to="{ name: 'cursos' }">
+          Ver todos os cursos
+          <ArrowRight :size="16" aria-hidden="true" />
+        </RouterLink>
+      </p>
     </div>
   </section>
 </template>
 
 <style scoped>
-.cursos__aviso {
-  margin-top: var(--esp-6);
-}
-
-.cursos__grelha {
-  display: grid;
-  gap: var(--esp-6);
+.cursos__lista {
   margin-top: var(--esp-8);
-  padding: 0;
-  list-style: none;
 }
 
-@media (min-width: 600px) {
-  .cursos__grelha {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.cursos__todos {
+  margin: var(--esp-8) 0 0;
+  text-align: center;
 }
 
-@media (min-width: 900px) {
-  .cursos__grelha {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.cursos__todos a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--alvo-minimo);
+  font-weight: 600;
 }
 </style>
