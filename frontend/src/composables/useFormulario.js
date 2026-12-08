@@ -10,9 +10,15 @@ import { mensagemErro } from '../utilitarios/mensagensErro.js';
  *
  * @param {Record<string, unknown>} valoresIniciais
  * @param {Record<string, (valor: unknown, valores: Record<string, unknown>) => string>} regras
- * @param {{ rotulos?: Record<string, string> }} [opcoes] rótulos para o resumo de erros
+ * @param {{ rotulos?: Record<string, string>, campoApi?: (campo: string) => string }} [opcoes]
+ *   rotulos: para o resumo de erros; campoApi: converte o nome de um campo nos "detalhes" da
+ *   API (ex.: "redes.facebook") no nome do campo do formulário (ex.: "facebook").
  */
-export function useFormulario(valoresIniciais, regras, { rotulos = {} } = {}) {
+export function useFormulario(
+  valoresIniciais,
+  regras,
+  { rotulos = {}, campoApi = (campo) => campo } = {},
+) {
   const valores = reactive({ ...valoresIniciais });
   const erros = reactive({});
   const tocados = reactive({});
@@ -49,7 +55,9 @@ export function useFormulario(valoresIniciais, regras, { rotulos = {} } = {}) {
 
   /** Aplica os erros de uma resposta da API (400 com detalhes por campo). */
   function aplicarErroApi(erro) {
-    const detalhes = (erro?.detalhes ?? []).filter((d) => d.campo && d.campo in valores);
+    const detalhes = (erro?.detalhes ?? [])
+      .map((d) => ({ ...d, campo: d.campo ? campoApi(d.campo) : d.campo }))
+      .filter((d) => d.campo && d.campo in valores);
     if (erro?.codigo === 'VALIDACAO' && detalhes.length) {
       for (const { campo, mensagem } of detalhes) erros[campo] = mensagem;
       focarResumo();

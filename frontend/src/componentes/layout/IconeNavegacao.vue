@@ -1,7 +1,14 @@
 <script setup>
 // Ícones da navegação da conta e da administração (Lucide, traço 1.5).
 import { computed } from 'vue';
-import { BookOpen, CalendarDays, LayoutDashboard, Receipt, UserRound } from 'lucide-vue-next';
+import {
+  BookOpen,
+  CalendarDays,
+  LayoutDashboard,
+  Receipt,
+  Settings,
+  UserRound,
+} from 'lucide-vue-next';
 
 const ICONES = {
   cursos: BookOpen,
@@ -9,6 +16,7 @@ const ICONES = {
   pedidos: Receipt,
   perfil: UserRound,
   painel: LayoutDashboard,
+  configuracoes: Settings,
 };
 
 const props = defineProps({

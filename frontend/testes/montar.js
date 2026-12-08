@@ -45,3 +45,34 @@ export function respostaApi(estado, corpo) {
 export function erroApi(estado, codigo, mensagem = 'Erro.', detalhes) {
   return respostaApi(estado, { erro: { codigo, mensagem, detalhes, idPedido: 'teste' } });
 }
+
+/**
+ * Simula a API por método e caminho. Cada rota: [método, regex do caminho, resposta], onde a
+ * resposta é um Response ou uma função (corpo, url) => Response. Pedidos sem rota → 404.
+ * @param {Array<[string, RegExp, Response | ((corpo: any, url: string) => Response)]>} rotas
+ * @returns {import('vitest').Mock & { pedidos: Array<{ metodo: string, caminho: string, corpo: any }> }}
+ */
+export function simularApi(rotas) {
+  const pedidos = [];
+  const fetchFalso = async (url, opcoes = {}) => {
+    const metodo = opcoes.method ?? 'GET';
+    const caminho = new URL(url, 'http://localhost').pathname;
+    const pesquisa = new URL(url, 'http://localhost').search;
+    const corpo = opcoes.body ? JSON.parse(opcoes.body) : undefined;
+    pedidos.push({ metodo, caminho, pesquisa, corpo });
+    const rota = rotas.find(([m, regex]) => m === metodo && regex.test(caminho));
+    if (!rota) return erroApi(404, 'NAO_ENCONTRADO', 'Não existe.');
+    const resposta = rota[2];
+    return typeof resposta === 'function' ? resposta(corpo, url) : resposta.clone();
+  };
+  return Object.assign(fetchFalso, { pedidos });
+}
+
+/** Sessão de administradora guardada (as guardas confirmam-na com GET /api/auth/eu). */
+export const ADMIN = {
+  id: 'a1',
+  nome: 'Vanuza Admin',
+  email: 'admin@exemplo.ao',
+  telefone: '+244923000000',
+  papel: 'admin',
+};

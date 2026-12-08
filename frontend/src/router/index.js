@@ -89,6 +89,30 @@ export const rotas = [
     component: () => import('../paginas/admin/PaginaPainel.vue'),
     meta: { titulo: 'Painel', layout: 'admin', requerAdmin: true },
   },
+  {
+    path: '/admin/cursos',
+    name: 'admin-cursos',
+    component: () => import('../paginas/admin/PaginaCursos.vue'),
+    meta: { titulo: 'Cursos', layout: 'admin', requerAdmin: true },
+  },
+  {
+    path: '/admin/cursos/novo',
+    name: 'admin-curso-novo',
+    component: () => import('../paginas/admin/PaginaEditorCurso.vue'),
+    meta: { titulo: 'Novo curso', layout: 'admin', requerAdmin: true },
+  },
+  {
+    path: '/admin/cursos/:id',
+    name: 'admin-curso',
+    component: () => import('../paginas/admin/PaginaEditorCurso.vue'),
+    meta: { titulo: 'Editar curso', layout: 'admin', requerAdmin: true },
+  },
+  {
+    path: '/admin/configuracoes',
+    name: 'admin-configuracoes',
+    component: () => import('../paginas/admin/PaginaConfiguracoes.vue'),
+    meta: { titulo: 'Configurações', layout: 'admin', requerAdmin: true },
+  },
 
   ...(import.meta.env.DEV
     ? [
