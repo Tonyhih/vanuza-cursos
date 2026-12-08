@@ -83,3 +83,32 @@ export async function cancelarPedidoAdmin(referencia, motivo) {
   const corpo = motivo?.trim() ? { motivo: motivo.trim() } : {};
   return (await pedido(`${caminhoPedido(referencia)}/cancelar`, { metodo: 'POST', corpo })).dados;
 }
+
+// Alunos e acessos (API.md 7) -----------------------------------------------------------------
+
+const caminhoAluno = (id) => `/api/admin/alunos/${encodeURIComponent(id)}`;
+
+/** @returns {Promise<{ dados: object[], paginacao: object }>} */
+export async function listarAlunos({ q, pagina = 1 } = {}) {
+  const pesquisa = new URLSearchParams({ pagina: String(pagina) });
+  if (q?.trim()) pesquisa.set('q', q.trim());
+  return pedido(`/api/admin/alunos?${pesquisa}`);
+}
+
+export async function obterAluno(id) {
+  return (await pedido(caminhoAluno(id))).dados;
+}
+
+export async function mudarAtivoAluno(id, ativo) {
+  return (await pedido(caminhoAluno(id), { metodo: 'PATCH', corpo: { ativo } })).dados;
+}
+
+export async function concederAcesso(id, cursoId) {
+  return (await pedido(`${caminhoAluno(id)}/acessos`, { metodo: 'POST', corpo: { cursoId } }))
+    .dados;
+}
+
+export async function retirarAcesso(id, cursoId, motivo) {
+  const caminho = `${caminhoAluno(id)}/acessos/${encodeURIComponent(cursoId)}/retirar`;
+  return (await pedido(caminho, { metodo: 'POST', corpo: { motivo: motivo.trim() } })).dados;
+}

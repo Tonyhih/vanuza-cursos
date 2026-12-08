@@ -78,6 +78,14 @@ export const rotas = [
     meta: { titulo: 'Nova palavra-passe', layout: 'focado' },
   },
 
+  // Leitor de aula (DESIGN 12.9): sem a aula no endereço, abre onde a pessoa parou.
+  {
+    path: '/aprender/:slug/:aulaId?',
+    name: 'aprender',
+    component: () => import('../paginas/aluno/PaginaAula.vue'),
+    meta: { titulo: 'Aula', layout: 'leitor', requerSessao: true },
+  },
+
   // Área do aluno (PRD 7).
   {
     path: '/conta',
@@ -138,6 +146,18 @@ export const rotas = [
     name: 'admin-pedidos',
     component: () => import('../paginas/admin/PaginaPedidos.vue'),
     meta: { titulo: 'Pedidos', layout: 'admin', requerAdmin: true },
+  },
+  {
+    path: '/admin/alunos',
+    name: 'admin-alunos',
+    component: () => import('../paginas/admin/PaginaAlunos.vue'),
+    meta: { titulo: 'Alunos', layout: 'admin', requerAdmin: true },
+  },
+  {
+    path: '/admin/alunos/:id',
+    name: 'admin-aluno',
+    component: () => import('../paginas/admin/PaginaAluno.vue'),
+    meta: { titulo: 'Aluno', layout: 'admin', requerAdmin: true },
   },
   {
     path: '/admin/configuracoes',

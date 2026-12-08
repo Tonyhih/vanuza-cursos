@@ -70,7 +70,7 @@ const aulas = computed(() =>
 
     <Botao
       v-else-if="estado?.temAcesso"
-      :para="{ name: 'conta-cursos' }"
+      :para="{ name: 'aprender', params: { slug: curso.slug } }"
       :largura-total="!compacto"
     >
       Continuar curso
