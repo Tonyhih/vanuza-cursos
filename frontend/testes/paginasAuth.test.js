@@ -233,7 +233,7 @@ describe('área da conta', () => {
     expect(wrapper.find('#campo-telefone').element.value).toBe('923 456 789');
 
     const formulario = wrapper.findAll('form')[1];
-    await preencher(wrapper, { palavraPasseAtual: 'errada123', palavraPasseNova: 'Nova-2026!' });
+    await preencher(wrapper, { palavraPasseAtual: 'errada123', novaPalavraPasse: 'Nova-2026!' });
     await formulario.trigger('submit');
     await esperar(() => wrapper.text().includes('A palavra-passe atual não está correta.'));
     // Uma palavra-passe errada não termina a sessão.
@@ -242,6 +242,13 @@ describe('área da conta', () => {
     await preencher(wrapper, { palavraPasseAtual: 'certa1234' });
     await formulario.trigger('submit');
     await esperar(() => localStorage.getItem(CHAVE_SESSAO).includes('token.novo'));
+    // Corpo igual ao do API.md 6.
+    const [url, opcoes] = fetchFalso.mock.calls[2];
+    expect(url).toMatch(/\/api\/eu\/palavra-passe$/);
+    expect(JSON.parse(opcoes.body)).toEqual({
+      palavraPasseAtual: 'certa1234',
+      novaPalavraPasse: 'Nova-2026!',
+    });
     expect(wrapper.find('#campo-palavraPasseAtual').element.value).toBe('');
   });
 });
