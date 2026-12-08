@@ -144,3 +144,47 @@ export function cursoResumoAdmin(curso, inscricoesAtivas = 0) {
     inscricoesAtivas,
   };
 }
+
+/**
+ * CursoCartao (API.md 5): o que o catálogo mostra. Lista fechada de campos.
+ * @param {Record<string, any>} curso objeto lean
+ */
+export function cursoCartao(curso) {
+  return {
+    id: String(curso._id),
+    slug: curso.slug,
+    titulo: curso.titulo,
+    resumo: curso.resumo,
+    publicoAlvo: curso.publicoAlvo ?? null,
+    imagemCapaUrl: curso.imagemCapaUrl ?? null,
+    idVideoApresentacao: curso.idVideoApresentacao ?? null,
+    precoKz: curso.precoKz,
+    destaque: curso.destaque,
+    totalAulas: curso.totalAulas,
+    duracaoTotalMin: curso.duracaoTotalMin,
+  };
+}
+
+/**
+ * CursoDetalhe (API.md 5). O idVideo só sai nas aulas gratuitas: é o que impede ver
+ * aulas pagas sem inscrição. A descrição das aulas nunca sai.
+ * @param {Record<string, any>} curso objeto lean
+ */
+export function cursoDetalhe(curso) {
+  return {
+    ...cursoCartao(curso),
+    descricao: curso.descricao,
+    aprendizagens: [...(curso.aprendizagens ?? [])],
+    modulos: (curso.modulos ?? []).map((modulo) => ({
+      id: String(modulo._id),
+      titulo: modulo.titulo,
+      aulas: (modulo.aulas ?? []).map((aula) => ({
+        id: String(aula._id),
+        titulo: aula.titulo,
+        duracaoMin: aula.duracaoMin,
+        gratuita: aula.gratuita === true,
+        ...(aula.gratuita === true ? { idVideo: aula.idVideo } : {}),
+      })),
+    })),
+  };
+}

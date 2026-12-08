@@ -245,3 +245,23 @@ export async function apagarCurso(id) {
   }
   await curso.deleteOne();
 }
+
+/** Ordem do catálogo (API.md 5; índice Q4): destaques primeiro, depois `ordem`. */
+const ORDEM_CATALOGO = { destaque: -1, ordem: 1, publicadoEm: -1 };
+
+/** Cursos publicados para o catálogo, sem módulos. */
+export async function listarCursosPublicos() {
+  return Curso.find({ estado: 'publicado' }).select('-modulos').sort(ORDEM_CATALOGO).lean();
+}
+
+/**
+ * Curso publicado pelo slug (índice Q5). Rascunho, arquivado ou inexistente → 404.
+ * @param {string} slug
+ */
+export async function obterCursoPublico(slug) {
+  const curso = await Curso.findOne({ slug, estado: 'publicado' })
+    .select('-modulos.aulas.descricao')
+    .lean();
+  if (!curso) throw naoEncontrado();
+  return curso;
+}

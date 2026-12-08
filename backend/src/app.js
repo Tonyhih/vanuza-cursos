@@ -15,8 +15,13 @@ import {
   criarRotasConfiguracoesAdmin,
   criarRotasConfiguracoesPublicas,
 } from './modulos/configuracoes/rotas.js';
-import { criarRotasCursosAdmin, criarRotasYoutube } from './modulos/cursos/rotas.js';
+import {
+  criarRotasCursosAdmin,
+  criarRotasCursosPublicas,
+  criarRotasYoutube,
+} from './modulos/cursos/rotas.js';
 import { criarServicoYoutube } from './servicos/youtube.js';
+import { criarRotasCatalogo } from './modulos/publico/rotas.js';
 import { cachePublica, semCache } from './middleware/cache.js';
 
 /**
@@ -70,6 +75,8 @@ export function criarApp(
 
   const publico = Router();
   publico.use(cachePublica);
+  publico.use('/catalogo', criarRotasCatalogo());
+  publico.use('/cursos', criarRotasCursosPublicas());
   publico.use('/configuracoes', criarRotasConfiguracoesPublicas());
   app.use('/api/publico', publico);
 

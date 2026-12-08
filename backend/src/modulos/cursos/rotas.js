@@ -8,7 +8,8 @@ import {
   esquemaListaCursos,
   esquemaValidarYoutube,
 } from './esquemas.js';
-import { cursoAdmin, cursoResumoAdmin } from './modelo.js';
+import { cursoAdmin, cursoCartao, cursoDetalhe, cursoResumoAdmin } from './modelo.js';
+import { REGEX_SLUG } from '../../utilitarios/slug.js';
 import * as servico from './servico.js';
 import { extrairIdYoutube } from '../../servicos/youtube.js';
 import { ErroApp, MENSAGENS } from '../../utilitarios/erros.js';
@@ -63,6 +64,24 @@ export function criarRotasYoutube(servicoYoutube) {
       ]);
     }
     res.json({ dados: await servicoYoutube.validar(id) });
+  });
+  return rotas;
+}
+
+/** GET /api/publico/cursos e /cursos/:slug (API.md 5). Só projeções públicas. */
+export function criarRotasCursosPublicas() {
+  const rotas = Router();
+  rotas.get('/', async (_req, res) => {
+    const cursos = await servico.listarCursosPublicos();
+    res.json({ dados: cursos.map(cursoCartao) });
+  });
+  rotas.get('/:slug', async (req, res) => {
+    // Um slug impossível não chega à base de dados: é simplesmente um curso que não existe.
+    const slug = String(req.params.slug).toLowerCase();
+    if (slug.length > 80 || !REGEX_SLUG.test(slug)) {
+      throw new ErroApp(404, 'NAO_ENCONTRADO', 'Este curso não existe.');
+    }
+    res.json({ dados: cursoDetalhe(await servico.obterCursoPublico(slug)) });
   });
   return rotas;
 }
