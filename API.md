@@ -285,6 +285,8 @@ Todas as escritas registam `atualizadoPor`/`decididoPor`/`concedidaPor` com o ut
 #### `GET /api/admin/painel`
 - `200` → `{ "dados": { "pedidosPendentes": 4, "alunos": 312, "inscricoesAtivas": 280, "receitaMesKz": 450000, "pendentesMaisAntigos": [PedidoAdmin × até 5] } }`
 - `receitaMesKz`: soma de `valorKz` dos pedidos `confirmado` com `decididoEm` no mês civil atual (hora de Luanda).
+- `alunos`: contas com `papel = aluno`, sem as eliminadas (`anonimizadoEm`). `inscricoesAtivas`: acessos a cursos com `ativa = true`.
+- `pendentesMaisAntigos`: os 5 pedidos `pendente` mais antigos (`criadoEm` ascendente).
 
 ### Cursos
 `CursoAdmin` = documento completo, com `versao` (`__v`) e todas as aulas (incluindo `idVideo`).

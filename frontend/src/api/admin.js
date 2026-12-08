@@ -1,6 +1,12 @@
 /** Rotas da administração (API.md 7). Devolvem só os "dados" da resposta. */
 import { pedido } from './cliente.js';
 
+// --- Painel ---
+/** { pedidosPendentes, alunos, inscricoesAtivas, receitaMesKz, pendentesMaisAntigos } (API.md 7) */
+export async function obterPainel() {
+  return (await pedido('/api/admin/painel')).dados;
+}
+
 // --- Configurações ---
 export async function obterConfiguracoesAdmin() {
   return (await pedido('/api/admin/configuracoes')).dados;
