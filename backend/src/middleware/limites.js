@@ -57,4 +57,5 @@ export const limites = {
   redefinir: () => criarLimitador({ janelaMs: HORA, maximo: 10 }),
   mudarPalavraPasse: () => criarLimitador({ janelaMs: HORA, maximo: 10, chave: CHAVES.utilizador }),
   pedidos: () => criarLimitador({ janelaMs: HORA, maximo: 20, chave: CHAVES.utilizador }),
+  certificados: () => criarLimitador({ janelaMs: 15 * MINUTO, maximo: 30 }),
 };

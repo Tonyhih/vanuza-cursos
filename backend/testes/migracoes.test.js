@@ -19,6 +19,7 @@ test('aplica as migrações pendentes e regista-as', async () => {
     '003-indices-cursos',
     '004-indices-pedidos',
     '005-indices-workshops',
+    '006-indices-certificados',
   ]);
   const registo = await bd.collection('migracoes').findOne({ _id: '001-configuracoes-iniciais' });
   assert.ok(registo.aplicadaEm instanceof Date);
@@ -63,6 +64,12 @@ test('005 cria os índices dos workshops (Q6, Q7) e dos inscritos (Q13)', async 
   assert.ok(workshops.some((i) => i.name === 'slug_1' && i.unique));
   const pedidos = await bd.collection('pedidos').indexes();
   assert.ok(pedidos.some((i) => i.name === 'sessaoId_1_estado_1'));
+});
+
+test('006 cria os índices dos certificados (Q16, Q17)', async () => {
+  const certificados = await bd.collection('certificados').indexes();
+  assert.ok(certificados.some((i) => i.name === 'codigo_1' && i.unique));
+  assert.ok(certificados.some((i) => i.name === 'alunoId_1_cursoId_1' && i.unique));
 });
 
 test('correr de novo não aplica nada nem altera dados editados', async () => {

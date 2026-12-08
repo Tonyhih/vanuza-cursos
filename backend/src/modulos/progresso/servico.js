@@ -3,6 +3,8 @@ import { ErroApp } from '../../utilitarios/erros.js';
 import { REGEX_SLUG } from '../../utilitarios/slug.js';
 import { Curso, cursoCartao, cursoLeitor } from '../cursos/modelo.js';
 import { Inscricao } from '../inscricoes/modelo.js';
+import { Certificado } from '../certificados/modelo.js';
+import { emitirCertificado } from '../certificados/servico.js';
 
 const cursoNaoEncontrado = () => new ErroApp(404, 'NAO_ENCONTRADO', 'Este curso não existe.');
 const aulaNaoEncontrada = () => new ErroApp(404, 'NAO_ENCONTRADO', 'Esta aula não existe.');
@@ -86,23 +88,43 @@ export async function listarCursosAluno(alunoId) {
     _id: mongoose.trusted({ $in: inscricoes.map((i) => i.cursoId) }),
   }).lean();
   const porId = new Map(cursos.map((curso) => [String(curso._id), curso]));
-  return inscricoes
-    .filter((inscricao) => porId.has(String(inscricao.cursoId)))
-    .map((inscricao) => {
-      const curso = porId.get(String(inscricao.cursoId));
-      const progresso = progressoLeitor(inscricao, curso);
-      return {
-        curso: cursoCartao(curso),
-        progresso: {
-          percentagem: progresso.percentagem,
-          aulasConcluidas: progresso.aulasConcluidas.length,
-          ultimaAulaId: progresso.ultimaAulaId,
-          concluidoEm: progresso.concluidoEm,
-        },
-        // Certificados chegam na F10.
-        certificado: null,
-      };
-    });
+  const certificados = new Map(
+    (await Certificado.find({ alunoId }).select('cursoId codigo revogado').lean()).map((c) => [
+      String(c.cursoId),
+      c,
+    ]),
+  );
+  const ativas = inscricoes.filter((inscricao) => porId.has(String(inscricao.cursoId)));
+  // Concluído sem certificado (ex.: terminou antes de os certificados existirem): emite agora.
+  for (const inscricao of ativas) {
+    const curso = porId.get(String(inscricao.cursoId));
+    if (
+      progressoLeitor(inscricao, curso).percentagem === 100 &&
+      !certificados.has(String(curso._id))
+    ) {
+      const emitido = await emitirCertificado({
+        alunoId,
+        curso,
+        concluidoEm: inscricao.progresso?.concluidoEm,
+      });
+      certificados.set(String(curso._id), emitido);
+    }
+  }
+  return ativas.map((inscricao) => {
+    const curso = porId.get(String(inscricao.cursoId));
+    const progresso = progressoLeitor(inscricao, curso);
+    const certificado = certificados.get(String(curso._id));
+    return {
+      curso: cursoCartao(curso),
+      progresso: {
+        percentagem: progresso.percentagem,
+        aulasConcluidas: progresso.aulasConcluidas.length,
+        ultimaAulaId: progresso.ultimaAulaId,
+        concluidoEm: progresso.concluidoEm,
+      },
+      certificado: certificado && !certificado.revogado ? { codigo: certificado.codigo } : null,
+    };
+  });
 }
 
 /** GET /api/eu/cursos/:slug: o curso completo para o leitor, com o progresso. */
@@ -172,7 +194,18 @@ export async function marcarAula(utilizador, slug, aulaId, concluida) {
   );
   if (!atualizada) throw semAcesso();
   const progresso = progressoLeitor(atualizada, curso);
-  return concluida ? { progresso, certificado: null } : { progresso };
+  if (!concluida) return { progresso };
+  // A 100 %: emite o certificado (uma só vez) e devolve-o (API.md 6).
+  if (progresso.percentagem < 100) return { progresso, certificado: null };
+  const certificado = await emitirCertificado({
+    alunoId: atualizada.alunoId,
+    curso,
+    concluidoEm: atualizada.progresso?.concluidoEm,
+  });
+  return {
+    progresso,
+    certificado: certificado.revogado ? null : { codigo: certificado.codigo },
+  };
 }
 
 /** PUT .../ultima-aula: guarda a aula aberta (RF-33), para "Continuar onde parou". */

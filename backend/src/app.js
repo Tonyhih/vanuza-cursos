@@ -31,6 +31,11 @@ import {
 } from './modulos/pedidos/rotas.js';
 import { cachePublica, semCache } from './middleware/cache.js';
 import {
+  criarRotasCertificadosAdmin,
+  criarRotasCertificadosAluno,
+  criarRotasCertificadosPublicas,
+} from './modulos/certificados/rotas.js';
+import {
   criarRotasWorkshopsAdmin,
   criarRotasWorkshopsPublicas,
 } from './modulos/workshops/rotas.js';
@@ -86,6 +91,7 @@ export function criarApp(
   eu.use(semCache, autenticacao);
   eu.use('/pedidos', criarRotasPedidosAluno());
   eu.use('/cursos', criarRotasEstadoCurso(), criarRotasCursosAluno());
+  eu.use('/certificados', criarRotasCertificadosAluno(config));
   eu.use(criarRotasPerfil(config));
   app.use('/api/eu', eu);
 
@@ -95,6 +101,7 @@ export function criarApp(
   publico.use('/cursos', criarRotasCursosPublicas());
   publico.use('/workshops', criarRotasWorkshopsPublicas());
   publico.use('/configuracoes', criarRotasConfiguracoesPublicas());
+  publico.use('/certificados', criarRotasCertificadosPublicas());
   app.use('/api/publico', publico);
 
   // Todo o router exige sessão de administradora, antes de qualquer rota (API.md 2.2).
@@ -106,6 +113,7 @@ export function criarApp(
   admin.use('/youtube', criarRotasYoutube(servicoYoutube));
   admin.use('/pedidos', criarRotasPedidosAdmin({ servicoEmail, config }));
   admin.use('/alunos', criarRotasAlunosAdmin());
+  admin.use('/certificados', criarRotasCertificadosAdmin());
   app.use('/api/admin', admin);
   montarRotas?.(app, { autenticacao });
 
