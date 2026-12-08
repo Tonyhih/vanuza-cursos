@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 import { CHAVE_SESSAO } from '../src/stores/sessao.js';
-import { erroApi, montarApp, respostaApi } from './montar.js';
+import { erroApi, montarApp, respostaApi, simularApi } from './montar.js';
 
 const ALUNA = {
   id: '1',
@@ -207,7 +207,13 @@ describe('área da conta', () => {
 
   it('com sessão, mostra a saudação e o estado vazio', async () => {
     localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ token: 't', utilizador: ALUNA }));
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(respostaApi(200, { dados: ALUNA })));
+    vi.stubGlobal(
+      'fetch',
+      simularApi([
+        ['GET', /^\/api\/auth\/eu$/, respostaApi(200, { dados: ALUNA })],
+        ['GET', /^\/api\/eu\/cursos$/, respostaApi(200, { dados: [] })],
+      ]),
+    );
     const { wrapper } = await montarApp('/conta/cursos');
     await esperar(() => wrapper.text().includes('Ainda não tem cursos'));
     expect(wrapper.find('h1').text()).toBe('Olá, Maria');

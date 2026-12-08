@@ -10,12 +10,14 @@ import LayoutPublico from './layouts/LayoutPublico.vue';
 const LayoutFocado = defineAsyncComponent(() => import('./layouts/LayoutFocado.vue'));
 const LayoutConta = defineAsyncComponent(() => import('./layouts/LayoutConta.vue'));
 const LayoutAdmin = defineAsyncComponent(() => import('./layouts/LayoutAdmin.vue'));
+const LayoutLeitor = defineAsyncComponent(() => import('./layouts/LayoutLeitor.vue'));
 
 const LAYOUTS = {
   publico: LayoutPublico,
   focado: LayoutFocado,
   conta: LayoutConta,
   admin: LayoutAdmin,
+  leitor: LayoutLeitor,
 };
 
 const route = useRoute();

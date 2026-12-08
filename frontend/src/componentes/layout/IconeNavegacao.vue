@@ -8,6 +8,7 @@ import {
   Receipt,
   Settings,
   UserRound,
+  UsersRound,
 } from 'lucide-vue-next';
 
 const ICONES = {
@@ -17,6 +18,7 @@ const ICONES = {
   perfil: UserRound,
   painel: LayoutDashboard,
   configuracoes: Settings,
+  alunos: UsersRound,
 };
 
 const props = defineProps({
