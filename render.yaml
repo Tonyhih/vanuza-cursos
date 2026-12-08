@@ -11,7 +11,9 @@ services:
     rootDir: backend
     # O plano gratuito não tem shell: as migrações (índices) correm no fim de cada build.
     # São idempotentes (cada uma fica registada em "migracoes" e só corre uma vez).
-    buildCommand: npm ci --omit=dev && npm run migrar
+    # preparar-producao cria a administradora (variáveis ADMIN_*, só no primeiro deploy,
+    # definidas e apagadas no painel) e o WhatsApp inicial; sem variáveis, não faz nada.
+    buildCommand: npm ci --omit=dev && npm run migrar && npm run preparar-producao
     startCommand: node src/servidor.js
     healthCheckPath: /api/saude
     autoDeployTrigger: commit
@@ -39,3 +41,6 @@ services:
         sync: false
       - key: NOME_REMETENTE
         value: Vanuza Cursos
+      # WhatsApp público da marca: só é gravado se as configurações ainda não tiverem nenhum.
+      - key: WHATSAPP_INICIAL
+        value: '+244974085000'

@@ -493,7 +493,8 @@ Os comandos exatos e o lembrete ficam no guia de operação (etapa 19).
 ### 11.2 Dados iniciais
 | Script | Ambiente | O que faz |
 |--------|----------|-----------|
-| `npm run criar-admin` | Produção (uma vez) e desenvolvimento | Cria a administradora com nome, e-mail e palavra-passe pedidos no terminal (ou de variáveis só desse comando). Recusa se o e-mail já existir. |
+| `npm run criar-admin` | Desenvolvimento (e produção, a partir de um computador com acesso ao Atlas) | Cria a administradora com nome, e-mail e palavra-passe pedidos no terminal (ou de variáveis só desse comando). Recusa se o e-mail já existir. |
+| `npm run preparar-producao` | Produção, no fim de cada build do Render | Sem variáveis, não faz nada. Com `ADMIN_NOME`, `ADMIN_EMAIL`, `ADMIN_TELEFONE` e `ADMIN_PALAVRA_PASSE`, cria a administradora se o e-mail ainda não existir (nunca altera uma conta). Com `WHATSAPP_INICIAL`, grava o WhatsApp se as configurações ainda não tiverem nenhum. As `ADMIN_*` apagam-se no Render depois do primeiro deploy. |
 | `npm run dados-exemplo` | **Só desenvolvimento** (recusa com `NODE_ENV=production` ou URI de produção) | Cria 1 admin e 3 alunos de teste, 3 cursos (1 com aula gratuita), 1 workshop com sessões "Crianças" e "Adultos" como no cartaz, pedidos em vários estados, 1 inscrição a 100 % com certificado. Vídeos de exemplo usam IDs públicos do YouTube. Apaga e recria só a base `vanuza_cursos_dev`. |
 
 Os testes automáticos criam os seus próprios dados em memória e não usam estes scripts.
