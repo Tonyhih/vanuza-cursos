@@ -483,7 +483,7 @@ Os comandos exatos e o lembrete ficam no guia de operação (etapa 19).
 ### 11.1 Migrações
 - O MongoDB não exige migrações de esquema, mas os **índices** e as **mudanças de forma dos dados** são versionados.
 - Pasta `backend/migracoes/`, ficheiros `NNN-descricao.js`, cada um com uma função `aplicar(bd)` **idempotente**.
-- `npm run migrar`: aplica por ordem as que não estão em `migracoes`, regista cada uma. Corre localmente ou na *shell* do Render, com cópia de segurança feita antes.
+- `npm run migrar`: aplica por ordem as que não estão em `migracoes`, regista cada uma. No Render corre **no fim de cada build** (`render.yaml`; o plano gratuito não tem *shell*): se falhar, o deploy pára e a versão anterior continua no ar. Também pode correr localmente. Antes de uma migração que altere dados, fazer cópia de segurança.
 - Em produção, `autoIndex: false` no Mongoose (os índices são criados pela migração, não no arranque). Em desenvolvimento e testes, `autoIndex: true`.
 - Migrações:
   - `001-configuracoes-iniciais` (F2): cria o documento `configuracoes/geral` com valores por omissão (`$setOnInsert`), sem número de WhatsApp (a administradora preenche).

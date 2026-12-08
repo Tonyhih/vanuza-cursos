@@ -459,7 +459,7 @@ O CI (`ci.yml`) bloqueia a integração em `main` se lint ou testes falharem.
 ### 14.2 API (Render)
 1. `render.yaml` (Blueprint): serviço web, `rootDir: backend`, `buildCommand: npm ci --omit=dev`, `startCommand: node src/servidor.js`, `healthCheckPath: /api/saude`, plano gratuito, *auto-deploy* a partir de `main`.
 2. Variáveis de ambiente configuradas no painel do Render (não no `render.yaml`).
-3. Migrações (índices) correm com `npm run migrar` antes de ativar funcionalidades que dependem delas (ver `DATABASE.md`).
+3. Migrações (índices) correm com `npm run migrar` no fim do build do Render, antes de a nova versão arrancar (ver `DATABASE.md`).
 
 ### 14.3 Arranque a frio
 O serviço gratuito adormece após 15 min sem tráfego. Mitigações já previstas: landing estática, `catalogo.json`, aviso de arranque. **[DECISÃO A8]** Opcional: monitor gratuito (ex.: UptimeRobot) a chamar `/api/saude` a cada 5 minutos, que mantém a API acordada e serve de monitorização de disponibilidade. Cabe nas 750 horas/mês gratuitas do Render para um único serviço.

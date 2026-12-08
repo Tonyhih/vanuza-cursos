@@ -37,3 +37,19 @@ export function mascararEmail(email) {
   if (arroba < 1) return '***';
   return `${email[0]}***${email.slice(arroba)}`;
 }
+
+/**
+ * Dados de um erro de ligação à base de dados que podem ir para os registos:
+ * tipo, código do servidor (ex.: 8000 "AtlasError" = utilizador ou palavra-passe errados)
+ * e a mensagem sem qualquer cadeia de ligação.
+ * @param {unknown} erro
+ */
+export function descreverErroBd(erro) {
+  const mensagem = typeof erro?.message === 'string' ? erro.message : '';
+  return {
+    tipo: erro?.name,
+    codigo: erro?.code,
+    nomeCodigo: erro?.codeName,
+    mensagem: mensagem.replace(/mongodb(\+srv)?:\/\/\S+/gi, '<cadeia de ligação>').slice(0, 300),
+  };
+}

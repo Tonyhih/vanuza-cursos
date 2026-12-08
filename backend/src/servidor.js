@@ -1,7 +1,7 @@
 import { lerConfig } from './config.js';
 import { criarApp } from './app.js';
 import { desligarBd, ligarBd } from './bd.js';
-import { registar } from './utilitarios/registo.js';
+import { descreverErroBd, registar } from './utilitarios/registo.js';
 
 // Erros não tratados: registar e terminar; o Render reinicia o processo (ARCHITECTURE 11.1).
 process.on('unhandledRejection', (erro) => {
@@ -19,8 +19,8 @@ try {
   await ligarBd(config.MONGODB_URI, { ambiente: config.NODE_ENV });
   registar('info', 'base de dados ligada');
 } catch (erro) {
-  // Nunca registar a cadeia de ligação.
-  registar('erro', 'não foi possível ligar à base de dados', { tipo: erro?.name });
+  // Nunca registar a cadeia de ligação (descreverErroBd retira-a da mensagem).
+  registar('erro', 'não foi possível ligar à base de dados', descreverErroBd(erro));
   process.exit(1);
 }
 
