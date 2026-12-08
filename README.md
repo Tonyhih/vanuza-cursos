@@ -117,3 +117,6 @@ Os valores secretos ficam só no `.env` local (ignorado pelo Git) e nas variáve
 | [API.md](API.md) | v0.2, aprovado |
 | [AGENTS.md](AGENTS.md) | v0.2, aprovado |
 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | v0.1 |
+| [AUDITORIA_F13.md](AUDITORIA_F13.md) | Auditoria antes do lançamento |
+| [OPERACAO.md](OPERACAO.md) | Guia de operação |
+| [LANCAMENTO.md](LANCAMENTO.md) | Estado da produção e passos para o lançamento |
