@@ -102,7 +102,7 @@ vanuza-cursos/
 │   ├── index.html
 │   ├── vite.config.js
 │   ├── .env.example
-│   ├── public/                # ícones da PWA, imagens fixas da landing, robots.txt
+│   ├── public/                # ícones da PWA, imagem de partilha (partilha.png), imagens fixas
 │   ├── scripts/
 │   │   └── gerar-paginas-partilha.js   # ver 4.3
 │   ├── src/
@@ -451,7 +451,7 @@ O CI (`ci.yml`) bloqueia a integração em `main` se lint ou testes falharem.
 ## 14. Deploy
 
 ### 14.1 Front-end (GitHub Pages)
-1. `deploy-frontend.yml`: Node 24 → `npm ci` → testes → `npm run build` (com `VITE_*` das variáveis do repositório) → `node scripts/gerar-paginas-partilha.js` → copiar `index.html` para `404.html` → `actions/upload-pages-artifact` → `actions/deploy-pages`.
+1. `deploy-frontend.yml`: Node 24 → `npm ci` → testes → `npm run build` (com `VITE_*` das variáveis do repositório) → `npm run paginas-partilha` (catálogo, páginas de partilha, `404.html` como cópia do `index.html`, `sitemap.xml` e `robots.txt`) → `actions/upload-pages-artifact` → `actions/deploy-pages`. O *job* só corre quando a variável `VITE_URL_SITE` existe no repositório (F14), para não falhar antes de o Pages estar ativo.
 2. Em Settings → Pages: origem "GitHub Actions".
 3. **O repositório tem de estar público** para o Pages gratuito (PRD D11).
 4. Os *workflows* agendados do GitHub param após 60 dias sem atividade no repositório: o deploy em cada `push` continua a funcionar.

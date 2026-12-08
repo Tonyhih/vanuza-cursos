@@ -1,0 +1,77 @@
+name: Publicar site
+
+# Build do front-end, páginas de partilha e GitHub Pages (ARCHITECTURE 4.3 e 8; T12.3).
+# Corre em cada push para main, todos os dias às 05h00 de Luanda (04h00 UTC), para atualizar
+# o catálogo e as páginas de partilha, e manualmente ("Run workflow").
+#
+# Só corre depois de o site estar configurado (F14, T14.2): repositório público, Pages com a
+# fonte "GitHub Actions" e as variáveis do repositório VITE_API_URL, VITE_BASE e VITE_URL_SITE.
+# Até lá, o job é ignorado (não falha).
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Uma publicação de cada vez; uma nova não cancela a que já está a publicar.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    if: vars.VITE_URL_SITE != ''
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      VITE_API_URL: ${{ vars.VITE_API_URL }}
+      VITE_BASE: ${{ vars.VITE_BASE }}
+      VITE_URL_SITE: ${{ vars.VITE_URL_SITE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testes
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Páginas de partilha, catalogo.json, 404.html e sitemap
+        run: npm run paginas-partilha -- dist
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  publicar:
+    name: Publicar
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - id: publicacao
+        uses: actions/deploy-pages@v4
