@@ -5,7 +5,7 @@ import { extrairIdYoutube } from '../../servicos/youtube.js';
 import { esquemaUrlHttps } from '../configuracoes/esquemas.js';
 import { ESTADOS_CURSO } from './modelo.js';
 
-const esquemaObjectId = z
+export const esquemaObjectId = z
   .string()
   .refine((valor) => mongoose.isValidObjectId(valor) && /^[a-f0-9]{24}$/i.test(valor), {
     message: 'Identificador inválido.',

@@ -22,6 +22,11 @@ import {
 } from './modulos/cursos/rotas.js';
 import { criarServicoYoutube } from './servicos/youtube.js';
 import { criarRotasCatalogo } from './modulos/publico/rotas.js';
+import {
+  criarRotasEstadoCurso,
+  criarRotasPedidosAdmin,
+  criarRotasPedidosAluno,
+} from './modulos/pedidos/rotas.js';
 import { cachePublica, semCache } from './middleware/cache.js';
 
 /**
@@ -71,7 +76,12 @@ export function criarApp(
 
   app.use('/api/saude', criarRotasSaude(config));
   app.use('/api/auth', criarRotasAuth(config, { autenticacao, servicoEmail }));
-  app.use('/api/eu', semCache, autenticacao, criarRotasPerfil(config));
+  const eu = Router();
+  eu.use(semCache, autenticacao);
+  eu.use('/pedidos', criarRotasPedidosAluno());
+  eu.use('/cursos', criarRotasEstadoCurso());
+  eu.use(criarRotasPerfil(config));
+  app.use('/api/eu', eu);
 
   const publico = Router();
   publico.use(cachePublica);
@@ -86,6 +96,7 @@ export function criarApp(
   admin.use('/configuracoes', criarRotasConfiguracoesAdmin());
   admin.use('/cursos', criarRotasCursosAdmin());
   admin.use('/youtube', criarRotasYoutube(servicoYoutube));
+  admin.use('/pedidos', criarRotasPedidosAdmin({ servicoEmail, config }));
   app.use('/api/admin', admin);
   montarRotas?.(app, { autenticacao });
 

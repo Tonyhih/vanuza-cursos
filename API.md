@@ -232,7 +232,7 @@ Corpo: `{ "aulaId": "…" }` → `204`. Chamado ao abrir uma aula (RF-33).
 
 ### Pedidos e inscrições em workshops
 
-`PedidoAluno` (projeção): `{ referencia, tipo, descricaoItem, valorKz, estado, motivo?, curso?: { slug, titulo }, workshop?: { slug, titulo, data, local }, sessao?: { id, publico, inicio, fim }, participante?: { nome, idade }, criadoEm, decididoEm? }`. **Sem** `notaInterna`, `decididoPor`, `formaPagamento`.
+`PedidoAluno` (projeção): `{ referencia, tipo, descricaoItem, valorKz, estado, motivo?, canceladoPor?, curso?: { slug, titulo }, workshop?: { slug, titulo, data, local }, sessao?: { id, publico, inicio, fim }, participante?: { nome, idade }, criadoEm, decididoEm? }`. **Sem** `notaInterna`, `decididoPor`, `formaPagamento`.
 
 #### `POST /api/eu/pedidos`
 Corpo (curso):
@@ -256,6 +256,7 @@ Corpo (workshop):
 
 #### `GET /api/eu/pedidos/:referencia`
 - `200` → `{ "dados": PedidoAluno }`. De outro aluno → 404.
+- A referência não distingue maiúsculas nem precisa do hífen (`cur7k3m9p` = `CUR-7K3M9P`); `O` lê-se `0` e `I`/`L` leem-se `1` (Crockford). Um formato impossível → 404. Vale também para as rotas da administração.
 
 #### `POST /api/eu/pedidos/:referencia/cancelar`
 - Só `pendente`. `200` → `{ "dados": PedidoAluno }` (`estado: "cancelado"`, `canceladoPor: "aluno"`). Outro estado → 409 `ESTADO_INVALIDO`.
@@ -325,12 +326,12 @@ Corpo: `{ "url": "https://youtu.be/dQw4w9WgXcQ" }`
 
 | Método e rota | Função | Respostas |
 |---------------|--------|-----------|
-| `GET /api/admin/pedidos?estado=…&tipo=…&q=…&pagina=…` | Lista. `q` = referência exata (sem distinguir maiúsculas) **ou** parte do nome/e-mail/telefone do aluno. Ordem: `pendente` por `criadoEm` asc (mais antigos primeiro); restantes por `criadoEm` desc. | 200 paginado |
+| `GET /api/admin/pedidos?estado=…&tipo=…&q=…&pagina=…` | Lista. `q` = referência exata (sem distinguir maiúsculas) **ou** parte do nome (sem distinguir acentos), e-mail ou telefone do aluno. Ordem: `pendente` por `criadoEm` asc (mais antigos primeiro); restantes por `criadoEm` desc; sem filtro de estado, os pendentes vêm primeiro. | 200 paginado |
 | `GET /api/admin/pedidos/:referencia` | Detalhe | 200 `PedidoAdmin` |
 | `POST /api/admin/pedidos/:referencia/confirmar` | `{ "formaPagamento": "transferencia" \| "multicaixa_express" \| "numerario" \| "outro", "notaInterna"?: "…" }`. Transação do `DATABASE.md` 7. Envia o e-mail "pedido confirmado" depois de gravar. | 200 `PedidoAdmin`; 409 `ESTADO_INVALIDO`; 409 `SESSAO_ESGOTADA` |
 | `POST /api/admin/pedidos/:referencia/rejeitar` | `{ "motivo": "…" }` (obrigatório, 3–300) | 200; 409 `ESTADO_INVALIDO` |
 | `POST /api/admin/pedidos/:referencia/cancelar` | `{ "motivo"?: "…" }`. Pendentes (qualquer tipo) ou workshops confirmados (liberta a vaga). Cursos confirmados → 409 (usar "retirar acesso"). | 200; 409 `ESTADO_INVALIDO` |
-| `PATCH /api/admin/pedidos/:referencia/nota` | `{ "notaInterna": "…" }` | 200 |
+| `PATCH /api/admin/pedidos/:referencia/nota` | `{ "notaInterna": "…" }` (até 500; vazia apaga a nota) | 200 |
 
 ### Alunos e acessos
 | Método e rota | Função | Respostas |
