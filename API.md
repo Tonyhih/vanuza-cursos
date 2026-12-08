@@ -182,7 +182,8 @@ Tudo o que a landing page e a build precisam, numa só chamada.
 - `200` → `{ "dados": ConfiguracoesPublicas }`
 
 ### `GET /api/publico/certificados/:codigo`
-- `codigo` com o formato `VC-XXXX-XXXX` (insensível a maiúsculas); formato inválido → 400.
+- `codigo` com o formato `VC-XXXX-XXXX` (insensível a maiúsculas; espaços e hífenes opcionais; `O` lê-se `0`, `I`/`L` leem-se `1`); formato impossível → 400 `VALIDACAO`.
+- `Cache-Control: no-store` (uma revogação vê-se logo).
 - `200` → `{ "dados": { "codigo", "nomeAluno", "tituloCurso", "cargaHorariaMin", "concluidoEm", "revogado" } }`
 - Inexistente → 404. Limite de taxa próprio (secção 9) contra adivinhação de códigos.
 
@@ -270,7 +271,8 @@ Corpo (workshop):
 
 #### `GET /api/eu/certificados/:codigo/pdf`
 - Só o dono (ou admin). Revogado → 409 `ESTADO_INVALIDO`.
-- `200` com `Content-Type: application/pdf`, `Content-Disposition: attachment; filename="certificado-<slug>.pdf"`, `Cache-Control: private, no-store`.
+- `200` com `Content-Type: application/pdf`, `Content-Disposition: attachment; filename="certificado-<slug>.pdf"`, `Cache-Control: private, no-store`. De outro aluno → 404 (não revela que existe).
+- A4 horizontal com as fontes da marca (Cormorant Garamond e Poppins, licença OFL, em `backend/src/recursos/fontes`), o texto, o nome e o cargo de `configuracoes.certificado`, o código e o link `URL_SITE/certificados/<codigo>`.
 - O front-end obtém o ficheiro com `fetch` (com o token) e descarrega-o como `Blob`.
 
 ---
@@ -355,16 +357,18 @@ Corpo de criação e edição:
 | Método e rota | Função | Respostas |
 |---------------|--------|-----------|
 | `GET /api/admin/alunos?q=…&pagina=…` | Lista de utilizadores com `papel = aluno`, por `criadoEm` desc. `q` sobre nome, e-mail, telefone. | 200 paginado: `{ id, nome, email, telefone, ativo, criadoEm, ultimoAcessoEm, cursosAtivos }` |
-| `GET /api/admin/alunos/:id` | Perfil + inscrições (`{ curso: { id, slug, titulo, totalAulas }, ativa, origem, concedidaEm, retiradaEm, motivoRetirada, progresso: { percentagem, aulasConcluidas, concluidoEm } }`, ativas primeiro) + 20 pedidos recentes (`PedidoAdmin`) + certificados | 200; 404 se não for um aluno |
+| `GET /api/admin/alunos/:id` | Perfil + inscrições (`{ curso: { id, slug, titulo, totalAulas }, ativa, origem, concedidaEm, retiradaEm, motivoRetirada, progresso: { percentagem, aulasConcluidas, concluidoEm } }`, ativas primeiro) + 20 pedidos recentes (`PedidoAdmin`) + certificados (`CertificadoAdmin`) | 200; 404 se não for um aluno |
 | `PATCH /api/admin/alunos/:id` | `{ "ativo": false \| true }`. Desativar incrementa `versaoToken`. Não se pode desativar a si própria nem a outra admin. | 200; 422 |
 | `POST /api/admin/alunos/:id/acessos` | `{ "cursoId": "…" }`. Concede acesso manual (cria ou reativa a inscrição, `origem: "manual"`). | 201/200; 409 `JA_TEM_ACESSO` |
 | `POST /api/admin/alunos/:id/acessos/:cursoId/retirar` | `{ "motivo": "…" }` (3–300). `ativa = false`, mantém o progresso. Idempotente: uma inscrição já retirada é devolvida como está. | 200 (a inscrição, como na ficha); 404 se não houver inscrição |
 
 ### Certificados
+`CertificadoAdmin` = `{ id, codigo, nomeAluno, tituloCurso, cargaHorariaMin, concluidoEm, revogado, aluno: { id, nome, email }, curso: { id, slug, titulo }, revogadoEm, motivoRevogacao, criadoEm }`.
+
 | Método e rota | Função | Respostas |
 |---------------|--------|-----------|
-| `GET /api/admin/certificados?q=…&pagina=…` | Pesquisa por código, nome ou curso | 200 paginado |
-| `POST /api/admin/certificados/:codigo/revogar` | `{ "motivo": "…" }` | 200; 409 se já revogado |
+| `GET /api/admin/certificados?q=…&pagina=…&limite=…` | Pesquisa por código (aceita minúsculas e sem hífenes), nome do aluno ou título do curso (sem acentos), mais recentes primeiro | 200 paginado (`CertificadoAdmin`) |
+| `POST /api/admin/certificados/:codigo/revogar` | `{ "motivo": "…" }` (3–300). Guarda `revogadoEm` e `revogadoPor`. A verificação pública passa a mostrar `revogado: true`, o PDF deixa de se descarregar (409) e não se emite outro para o mesmo curso. | 200 `CertificadoAdmin`; 409 `ESTADO_INVALIDO` se já revogado; 404 |
 
 ### Configurações
 | Método e rota | Função | Respostas |

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { certificadosDoAluno } from '../certificados/servico.js';
 import { ErroApp } from '../../utilitarios/erros.js';
 import { blocoPaginacao, saltar } from '../../utilitarios/paginacao.js';
 import { regexSemAcentos } from '../../utilitarios/pesquisa.js';
@@ -115,8 +116,7 @@ export async function obterAluno(id) {
     ...alunoResumo(aluno, inscricoes.filter((i) => i.ativa).length),
     inscricoes: inscricoes.map((inscricao) => inscricaoFicha(inscricao, cursoDe(inscricao))),
     pedidos: await paraAdmin(pedidos),
-    // Certificados chegam na F10.
-    certificados: [],
+    certificados: await certificadosDoAluno(aluno._id),
   };
 }
 
