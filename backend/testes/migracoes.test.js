@@ -6,18 +6,29 @@ import { iniciarBdMemoria, pararBdMemoria } from './ajuda/bd.js';
 let bd;
 before(async () => {
   bd = (await iniciarBdMemoria()).db;
+  // O ajudante já aplica as migrações: começar de uma base vazia para as testar.
+  await bd.dropDatabase();
 });
 after(pararBdMemoria);
 
 test('aplica as migrações pendentes e regista-as', async () => {
   const aplicadas = await executarMigracoes(bd);
-  assert.ok(aplicadas.includes('001-configuracoes-iniciais'));
+  assert.deepEqual(aplicadas, ['001-configuracoes-iniciais', '002-indices-utilizadores']);
   const registo = await bd.collection('migracoes').findOne({ _id: '001-configuracoes-iniciais' });
   assert.ok(registo.aplicadaEm instanceof Date);
 
   const configuracoes = await bd.collection('configuracoes').findOne({ _id: 'geral' });
   assert.match(configuracoes.mensagemWhatsapp, /\{referencia\}/);
   assert.equal(configuracoes.whatsapp, undefined);
+});
+
+test('002 cria os índices da autenticação (Q1, Q2, Q18)', async () => {
+  const utilizadores = await bd.collection('utilizadores').indexes();
+  assert.ok(utilizadores.some((i) => i.name === 'email_1' && i.unique));
+  assert.ok(utilizadores.some((i) => i.name === 'papel_1_criadoEm_-1'));
+  const tokens = await bd.collection('tokensRecuperacao').indexes();
+  assert.ok(tokens.some((i) => i.name === 'hashToken_1' && i.unique));
+  assert.ok(tokens.some((i) => i.name === 'expiraEm_1' && i.expireAfterSeconds === 0));
 });
 
 test('correr de novo não aplica nada nem altera dados editados', async () => {
