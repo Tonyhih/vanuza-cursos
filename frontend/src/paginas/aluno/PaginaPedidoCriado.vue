@@ -1,6 +1,7 @@
 <script setup>
 // Pedido criado (DESIGN.md 12.4): ecrã curto e tranquilizador, com a referência em destaque e o
 // botão do WhatsApp com a mensagem do modelo. Também serve para rever um pedido pendente.
+// Serve os pedidos de curso (/checkout/:slug) e de workshop (/workshops/:slug/pedido).
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { CircleCheck, CircleX, Hourglass } from 'lucide-vue-next';
@@ -12,7 +13,7 @@ import IconeRede from '../../componentes/marca/IconeRede.vue';
 import { obterEstadoCurso, obterPedido } from '../../api/pedidos.js';
 import { useConfiguracoes } from '../../stores/configuracoes.js';
 import { useSessao } from '../../stores/sessao.js';
-import { formatarKz } from '../../utilitarios/formatar.js';
+import { formatarIntervaloHoras, formatarKz } from '../../utilitarios/formatar.js';
 import { mensagemErro } from '../../utilitarios/mensagensErro.js';
 import { gerarLinkWhatsapp } from '../../utilitarios/whatsapp.js';
 
@@ -35,21 +36,30 @@ const whatsapp = computed(() =>
       })
     : null,
 );
-const paginaCurso = computed(() => ({ name: 'curso', params: { slug: route.params.slug } }));
+const eWorkshop = computed(() => route.name === 'workshop-pedido');
+const paginaItem = computed(() => ({
+  name: eWorkshop.value ? 'workshop' : 'curso',
+  params: { slug: route.params.slug },
+}));
 
 async function carregar() {
   // O watch também dispara ao sair da página: aí não há nada a carregar.
-  if (route.name !== 'pedido-criado') return;
+  if (route.name !== 'pedido-criado' && route.name !== 'workshop-pedido') return;
   aCarregar.value = true;
   erro.value = null;
   try {
     let referencia = route.query.referencia;
+    // Workshop sem referência: não há "o" pedido do workshop (pode haver vários participantes).
+    if (!referencia && eWorkshop.value) {
+      await router.replace(paginaItem.value);
+      return;
+    }
     // Sem referência (ex.: endereço guardado): procura o pedido pendente deste curso.
     if (!referencia) {
       const estado = await obterEstadoCurso(String(route.params.slug));
       referencia = estado.pedidoPendente?.referencia;
       if (!referencia) {
-        await router.replace(paginaCurso.value);
+        await router.replace(paginaItem.value);
         return;
       }
     }
@@ -105,7 +115,9 @@ watch(() => [route.params.slug, route.query.referencia], carregar, { immediate: 
           aria-hidden="true"
         />
         <h1 class="pedido-criado__titulo">Pagamento confirmado</h1>
-        <p class="texto-secundario pedido-criado__frase">O curso já está na sua conta.</p>
+        <p class="texto-secundario pedido-criado__frase">
+          {{ eWorkshop ? 'O lugar está garantido. Até breve!' : 'O curso já está na sua conta.' }}
+        </p>
       </template>
       <template v-else>
         <CircleX
@@ -125,8 +137,30 @@ watch(() => [route.params.slug, route.query.referencia], carregar, { immediate: 
       <div class="pedido-criado__cartao">
         <dl class="pedido-criado__dados">
           <div>
-            <dt>Curso</dt>
+            <dt>{{ pedido.tipo === 'workshop' ? 'Workshop' : 'Curso' }}</dt>
             <dd>{{ pedido.descricaoItem }}</dd>
+          </div>
+          <div v-if="pedido.participante">
+            <dt>Participante</dt>
+            <dd>
+              {{ pedido.participante.nome
+              }}{{
+                Number.isInteger(pedido.participante.idade)
+                  ? `, ${pedido.participante.idade} anos`
+                  : ''
+              }}
+            </dd>
+          </div>
+          <div v-if="pedido.sessao && pedido.workshop">
+            <dt>Local e horário</dt>
+            <dd>
+              {{
+                [pedido.workshop.local?.nome, pedido.workshop.local?.cidade]
+                  .filter(Boolean)
+                  .join(', ')
+              }}
+              · {{ formatarIntervaloHoras(pedido.sessao.inicio, pedido.sessao.fim) }}
+            </dd>
           </div>
           <div>
             <dt>Valor</dt>
@@ -147,7 +181,11 @@ watch(() => [route.params.slug, route.query.referencia], carregar, { immediate: 
               <strong>Envie-nos a mensagem no WhatsApp.</strong> Já vai preenchida com a referência
               e o valor; combinamos consigo a forma de pagamento.
             </li>
-            <li>
+            <li v-if="pedido.tipo === 'workshop'">
+              <strong>Quando o pagamento for confirmado,</strong> o lugar fica garantido, a
+              inscrição aparece em "Workshops" e recebe um e-mail. Até lá a vaga não está reservada.
+            </li>
+            <li v-else>
               <strong>Quando o pagamento for confirmado,</strong> o curso aparece em "Os meus
               cursos" e recebe um e-mail.
             </li>
@@ -164,18 +202,21 @@ watch(() => [route.params.slug, route.query.referencia], carregar, { immediate: 
         </template>
         <Botao
           v-else-if="pedido.estado === 'confirmado'"
-          :para="{ name: 'conta-cursos' }"
+          :para="{ name: pedido.tipo === 'workshop' ? 'conta-workshops' : 'conta-cursos' }"
           largura-total
         >
-          Ir para os meus cursos
+          {{ pedido.tipo === 'workshop' ? 'Ver as minhas inscrições' : 'Ir para os meus cursos' }}
         </Botao>
-        <Botao v-else :para="paginaCurso" variante="secundario" largura-total>
-          Voltar ao curso
+        <Botao v-else :para="paginaItem" variante="secundario" largura-total>
+          {{ eWorkshop ? 'Voltar ao workshop' : 'Voltar ao curso' }}
         </Botao>
       </div>
 
-      <RouterLink :to="{ name: 'conta-pedidos' }" class="pedido-criado__pedidos">
-        Ver os meus pedidos
+      <RouterLink
+        :to="{ name: eWorkshop ? 'conta-workshops' : 'conta-pedidos' }"
+        class="pedido-criado__pedidos"
+      >
+        {{ eWorkshop ? 'Ver as minhas inscrições' : 'Ver os meus pedidos' }}
       </RouterLink>
     </template>
   </div>

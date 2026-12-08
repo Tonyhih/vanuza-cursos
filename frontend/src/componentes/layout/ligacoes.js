@@ -1,7 +1,7 @@
-/** Ligações da navegação pública (DESIGN.md 7.1). Secções da landing page até haver páginas próprias. */
+/** Ligações da navegação pública (DESIGN.md 7.1). Sobre e Contactos são secções da landing page. */
 export const LIGACOES_PUBLICAS = [
   { texto: 'Cursos', para: { name: 'cursos' } },
-  { texto: 'Workshops', para: { name: 'inicio', hash: '#workshops' } },
+  { texto: 'Workshops', para: { name: 'workshops' } },
   { texto: 'Sobre', para: { name: 'inicio', hash: '#sobre' } },
   { texto: 'Contactos', para: { name: 'inicio', hash: '#contactos' } },
 ];

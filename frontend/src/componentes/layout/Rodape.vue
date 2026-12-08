@@ -50,7 +50,7 @@ const ligacaoWhatsapp = computed(() =>
           <h2 class="rodape__titulo">Informação</h2>
           <ul class="rodape__lista">
             <li><RouterLink :to="{ name: 'cursos' }">Cursos</RouterLink></li>
-            <li><RouterLink :to="{ name: 'inicio', hash: '#workshops' }">Workshops</RouterLink></li>
+            <li><RouterLink :to="{ name: 'workshops' }">Workshops</RouterLink></li>
             <li><RouterLink :to="{ name: 'privacidade' }">Política de privacidade</RouterLink></li>
             <li><RouterLink :to="{ name: 'termos' }">Termos de utilização</RouterLink></li>
           </ul>
