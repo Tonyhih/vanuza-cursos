@@ -24,6 +24,8 @@ export const MENSAGENS = {
   JSON_INVALIDO: 'O pedido não está num formato válido.',
   NAO_ENCONTRADO: 'O recurso pedido não existe.',
   CONFLITO: 'Já existe um registo com estes dados.',
+  VERSAO_DESATUALIZADA:
+    'Estes dados foram alterados entretanto (noutra janela ou por outra pessoa). Recarregue a página para ver a versão mais recente.',
   CORPO_DEMASIADO_GRANDE: 'O pedido é demasiado grande.',
   LIMITE_EXCEDIDO: 'Fez demasiados pedidos. Aguarde um pouco e tente de novo.',
   ERRO_INTERNO: 'Ocorreu um erro inesperado. Tente de novo dentro de momentos.',

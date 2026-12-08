@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { validar } from '../../middleware/validar.js';
 import { limites } from '../../middleware/limites.js';
+import { semCache } from '../../middleware/cache.js';
 import { criarControladorAuth } from './controlador.js';
 import { esquemaEntrar, esquemaRecuperar, esquemaRedefinir, esquemaRegisto } from './esquemas.js';
 
@@ -15,7 +16,7 @@ export function criarRotasAuth(config, { autenticacao, servicoEmail }) {
 
   rotas.post('/registo', limites.registo(), validar({ body: esquemaRegisto }), controlador.registo);
   rotas.post('/entrar', limites.entrar(), validar({ body: esquemaEntrar }), controlador.entrar);
-  rotas.get('/eu', autenticacao, controlador.eu);
+  rotas.get('/eu', semCache, autenticacao, controlador.eu);
   rotas.post(
     '/recuperar',
     limites.recuperarIp(),

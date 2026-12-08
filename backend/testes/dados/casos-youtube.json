@@ -1,0 +1,33 @@
+{
+  "_comentario": "Casos de extrairIdYoutube, usados pelos testes da API e do front-end (T5.3).",
+  "validos": [
+    ["dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["  dQw4w9WgXcQ  ", "dQw4w9WgXcQ"],
+    ["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["https://youtube.com/watch?v=dQw4w9WgXcQ&t=42s&list=PL123", "dQw4w9WgXcQ"],
+    ["https://m.youtube.com/watch?feature=share&v=dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["http://www.youtube.com/watch?v=dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["www.youtube.com/watch?v=dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["https://youtu.be/dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["https://youtu.be/dQw4w9WgXcQ?si=AbCdEf123", "dQw4w9WgXcQ"],
+    ["youtu.be/dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["https://www.youtube.com/shorts/aB3_-9xYz01", "aB3_-9xYz01"],
+    ["https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0", "dQw4w9WgXcQ"],
+    ["https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ", "dQw4w9WgXcQ"],
+    ["https://www.youtube.com/live/dQw4w9WgXcQ", "dQw4w9WgXcQ"]
+  ],
+  "invalidos": [
+    "",
+    "dQw4w9WgXc",
+    "dQw4w9WgXcQQ",
+    "dQw4w9WgX!Q",
+    "https://vimeo.com/123456789",
+    "https://www.youtube.com/watch?v=curto",
+    "https://www.youtube.com/watch?x=dQw4w9WgXcQ",
+    "https://youtube.com.mal.com/watch?v=dQw4w9WgXcQ",
+    "https://mal.com/youtu.be/dQw4w9WgXcQ",
+    "https://www.youtube.com/channel/UC1234567890",
+    "javascript:alert(1)",
+    "ftp://youtu.be/dQw4w9WgXcQ"
+  ]
+}

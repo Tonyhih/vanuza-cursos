@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { Router } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import { idPedido } from './middleware/idPedido.js';
@@ -11,18 +11,33 @@ import { criarServicoEmail } from './servicos/email.js';
 import { criarRotasSaude } from './modulos/saude/rotas.js';
 import { criarRotasAuth } from './modulos/auth/rotas.js';
 import { criarRotasPerfil } from './modulos/utilizadores/rotas.js';
+import {
+  criarRotasConfiguracoesAdmin,
+  criarRotasConfiguracoesPublicas,
+} from './modulos/configuracoes/rotas.js';
+import { criarRotasCursosAdmin, criarRotasYoutube } from './modulos/cursos/rotas.js';
+import { criarServicoYoutube } from './servicos/youtube.js';
+import { cachePublica, semCache } from './middleware/cache.js';
 
 /**
  * Cria a aplicação Express sem a pôr a escutar (usado pelo servidor e pelos testes).
  * @param {ReturnType<import('./config.js').lerConfig>} config
  * @param {{
  *   servicoEmail?: { enviar: Function },
+ *   servicoYoutube?: { validar: Function },
  *   montarRotas?: (app: import('express').Express, extras: { autenticacao: Function }) => void,
  * }} [opcoes]
- *   servicoEmail: substitui o envio real (testes).
+ *   servicoEmail, servicoYoutube: substituem os serviços externos reais (testes).
  *   montarRotas: só para testes, rotas extra antes do 404 e do tratamento de erros.
  */
-export function criarApp(config, { servicoEmail = criarServicoEmail(config), montarRotas } = {}) {
+export function criarApp(
+  config,
+  {
+    servicoEmail = criarServicoEmail(config),
+    servicoYoutube = criarServicoYoutube(),
+    montarRotas,
+  } = {},
+) {
   const emTeste = config.NODE_ENV === 'test';
   configurarRegisto({ silencioso: emTeste });
   // bcrypt com custo 12 em produção; nos testes, custo mínimo para correrem depressa.
@@ -40,7 +55,7 @@ export function criarApp(config, { servicoEmail = criarServicoEmail(config), mon
       origin: config.CORS_ORIGENS,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
       allowedHeaders: ['Content-Type', 'Authorization'],
-      exposedHeaders: ['X-Id-Pedido', 'Retry-After'],
+      exposedHeaders: ['X-Id-Pedido', 'Retry-After', 'Content-Disposition'],
       maxAge: 600,
     }),
   );
@@ -51,9 +66,20 @@ export function criarApp(config, { servicoEmail = criarServicoEmail(config), mon
 
   app.use('/api/saude', criarRotasSaude(config));
   app.use('/api/auth', criarRotasAuth(config, { autenticacao, servicoEmail }));
-  app.use('/api/eu', autenticacao, criarRotasPerfil(config));
-  // As rotas da administração chegam em F5; o router já exige sessão de admin.
-  app.use('/api/admin', autenticacao, exigirAdmin);
+  app.use('/api/eu', semCache, autenticacao, criarRotasPerfil(config));
+
+  const publico = Router();
+  publico.use(cachePublica);
+  publico.use('/configuracoes', criarRotasConfiguracoesPublicas());
+  app.use('/api/publico', publico);
+
+  // Todo o router exige sessão de administradora, antes de qualquer rota (API.md 2.2).
+  const admin = Router();
+  admin.use(semCache, autenticacao, exigirAdmin);
+  admin.use('/configuracoes', criarRotasConfiguracoesAdmin());
+  admin.use('/cursos', criarRotasCursosAdmin());
+  admin.use('/youtube', criarRotasYoutube(servicoYoutube));
+  app.use('/api/admin', admin);
   montarRotas?.(app, { autenticacao });
 
   app.use(naoEncontrado);

@@ -294,6 +294,10 @@ Todas as escritas registam `atualizadoPor`/`decididoPor`/`concedidaPor` com o ut
 | `DELETE /api/admin/cursos/:id` | Só cursos sem pedidos nem inscrições | 204; 409 `TEM_DEPENDENCIAS` |
 
 Corpo de criação/edição (resumo): `{ slug, titulo, resumo, descricao, aprendizagens, publicoAlvo, imagemCapaUrl, idVideoApresentacao, precoKz, destaque, ordem, modulos: [ { id?, titulo, aulas: [ { id?, titulo, descricao, idVideo, duracaoMin, gratuita } ] } ], versao? }`. Os campos derivados (`totalAulas`, `duracaoTotalMin`) e `estado` nunca vêm neste corpo.
+- `idVideo` e `idVideoApresentacao` aceitam o ID ou um link do YouTube (formatos de `youtube/validar`); a API guarda só o ID.
+- `slug` é opcional na criação (gerado do título, com sufixo `-2`, `-3`… se já existir) e só pode mudar enquanto o curso está em `rascunho` (senão 422 `REGRA_NEGOCIO`).
+- Um `id` de módulo ou aula que não pertence ao curso, ou repetido, → 400 `VALIDACAO`.
+- Lista (`GET`): `{ id, slug, titulo, estado, precoKz, destaque, ordem, imagemCapaUrl, idVideoApresentacao, totalAulas, duracaoTotalMin, publicadoEm, atualizadoEm, inscricoesAtivas }`, por `ordem` asc e depois os mais recentes.
 
 #### `POST /api/admin/youtube/validar`
 Corpo: `{ "url": "https://youtu.be/dQw4w9WgXcQ" }`
