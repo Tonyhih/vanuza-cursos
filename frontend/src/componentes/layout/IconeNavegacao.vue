@@ -2,6 +2,7 @@
 // Ícones da navegação da conta e da administração (Lucide, traço 1.5).
 import { computed } from 'vue';
 import {
+  Award,
   BookOpen,
   CalendarDays,
   LayoutDashboard,
@@ -19,6 +20,7 @@ const ICONES = {
   painel: LayoutDashboard,
   configuracoes: Settings,
   alunos: UsersRound,
+  certificados: Award,
 };
 
 const props = defineProps({

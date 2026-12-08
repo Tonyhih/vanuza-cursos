@@ -10,6 +10,7 @@ import EstadoErro from '../../componentes/estados/EstadoErro.vue';
 import EstadoVazio from '../../componentes/estados/EstadoVazio.vue';
 import CabecalhoPagina from '../../componentes/layout/CabecalhoPagina.vue';
 import BarraProgresso from '../../componentes/cursos/BarraProgresso.vue';
+import BotaoCertificado from '../../componentes/certificados/BotaoCertificado.vue';
 import { listarMeusCursos } from '../../api/cursosAluno.js';
 import { useSessao } from '../../stores/sessao.js';
 import { mensagemErro } from '../../utilitarios/mensagensErro.js';
@@ -147,6 +148,20 @@ onMounted(carregar);
                   :descricao="aulasFeitas(item)"
                 />
                 <p class="texto-pequeno texto-secundario">{{ aulasFeitas(item) }}</p>
+                <div v-if="item.certificado" class="curso-aluno__certificado">
+                  <BotaoCertificado
+                    :codigo="item.certificado.codigo"
+                    :slug="item.curso.slug"
+                    :contexto="item.curso.titulo"
+                    largura-total
+                  />
+                  <RouterLink
+                    :to="{ name: 'certificado', params: { codigo: item.certificado.codigo } }"
+                    class="texto-pequeno curso-aluno__codigo"
+                  >
+                    Verificar o certificado {{ item.certificado.codigo }}
+                  </RouterLink>
+                </div>
                 <Botao
                   :para="aprender(item)"
                   :variante="item.progresso.percentagem >= 100 ? 'secundario' : 'principal'"
@@ -270,8 +285,21 @@ onMounted(carregar);
   align-content: start;
 }
 
-.curso-aluno__texto :deep(.botao) {
+.curso-aluno__texto > :deep(.botao) {
   margin-top: auto;
+}
+
+.curso-aluno__certificado {
+  display: grid;
+  gap: var(--esp-1);
+  justify-items: center;
+}
+
+.curso-aluno__codigo {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo-minimo);
+  font-weight: 600;
 }
 
 .curso-aluno__titulo {

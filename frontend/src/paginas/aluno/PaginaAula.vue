@@ -21,6 +21,7 @@ import EstadoErro from '../../componentes/estados/EstadoErro.vue';
 import EstadoVazio from '../../componentes/estados/EstadoVazio.vue';
 import LeitorVideo from '../../componentes/cursos/LeitorVideo.vue';
 import ProgramaLeitor from '../../componentes/cursos/ProgramaLeitor.vue';
+import CartaoCertificado from '../../componentes/certificados/CartaoCertificado.vue';
 import { guardarUltimaAula, marcarAula, obterCursoAluno } from '../../api/cursosAluno.js';
 import { useTitulo } from '../../composables/useTitulo.js';
 import { useNotificacoes } from '../../stores/notificacoes.js';
@@ -37,6 +38,8 @@ const curso = ref(null);
 const progresso = ref(null);
 const aMarcar = ref(false);
 const acabouDeConcluir = ref(false);
+/** Certificado emitido ao concluir (API.md 6: vem na resposta da última aula). */
+const certificado = ref(null);
 const painel = ref(null);
 const titulo = ref(null);
 
@@ -123,6 +126,7 @@ async function alternarConcluida() {
     if (marcar) {
       notificacoes.mostrar('Aula marcada como concluída.');
       acabouDeConcluir.value = !antes && Boolean(resposta.progresso.concluidoEm);
+      if (resposta.certificado) certificado.value = resposta.certificado;
     }
   } catch (falha) {
     notificacoes.mostrar(mensagemErro(falha));
@@ -222,8 +226,20 @@ function fecharPainel() {
             titulo="Parabéns, concluiu o curso!"
             class="aula__parabens"
           >
-            <p>Terminou todas as aulas de {{ curso.titulo }}.</p>
+            <p>
+              Terminou todas as aulas de {{ curso.titulo }}.{{
+                certificado ? ' O seu certificado está pronto.' : ''
+              }}
+            </p>
           </AvisoEmLinha>
+          <CartaoCertificado
+            v-if="acabouDeConcluir && certificado"
+            :codigo="certificado.codigo"
+            :titulo-curso="curso.titulo"
+            :slug="curso.slug"
+            brilho
+            class="aula__certificado"
+          />
 
           <div class="aula__acoes">
             <Botao

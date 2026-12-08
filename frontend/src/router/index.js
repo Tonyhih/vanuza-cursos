@@ -71,6 +71,16 @@ export const rotas = [
     meta: { titulo: 'Pedido registado', layout: 'focado', requerSessao: true },
   },
   {
+    // Verificação pública de um certificado (DESIGN 12.10): o endereço impresso no PDF.
+    path: '/certificados/:codigo?',
+    name: 'certificado',
+    component: () => import('../paginas/publico/PaginaCertificado.vue'),
+    meta: {
+      titulo: 'Verificar certificado',
+      descricao: 'Confirme se um certificado da Vanuza Cursos é autêntico, pelo seu código.',
+    },
+  },
+  {
     path: '/privacidade',
     name: 'privacidade',
     component: () => import('../paginas/publico/PaginaPrivacidade.vue'),
@@ -207,6 +217,12 @@ export const rotas = [
     name: 'admin-aluno',
     component: () => import('../paginas/admin/PaginaAluno.vue'),
     meta: { titulo: 'Aluno', layout: 'admin', requerAdmin: true },
+  },
+  {
+    path: '/admin/certificados',
+    name: 'admin-certificados',
+    component: () => import('../paginas/admin/PaginaCertificados.vue'),
+    meta: { titulo: 'Certificados', layout: 'admin', requerAdmin: true },
   },
   {
     path: '/admin/configuracoes',

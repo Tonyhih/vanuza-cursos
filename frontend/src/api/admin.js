@@ -163,3 +163,21 @@ export async function retirarAcesso(id, cursoId, motivo) {
   const caminho = `${caminhoAluno(id)}/acessos/${encodeURIComponent(cursoId)}/retirar`;
   return (await pedido(caminho, { metodo: 'POST', corpo: { motivo: motivo.trim() } })).dados;
 }
+
+// Certificados (API.md 7) --------------------------------------------------------------------
+
+/** @returns {Promise<{ dados: object[], paginacao: object }>} CertificadoAdmin paginado */
+export async function pesquisarCertificados({ q, pagina = 1 } = {}) {
+  const pesquisa = new URLSearchParams({ pagina: String(pagina) });
+  if (q?.trim()) pesquisa.set('q', q.trim());
+  return pedido(`/api/admin/certificados?${pesquisa}`);
+}
+
+export async function revogarCertificado(codigo, motivo) {
+  return (
+    await pedido(`/api/admin/certificados/${encodeURIComponent(codigo)}/revogar`, {
+      metodo: 'POST',
+      corpo: { motivo: motivo.trim() },
+    })
+  ).dados;
+}
