@@ -1,6 +1,6 @@
 # API — Vanuza Cursos
 
-> **Estado:** v0.1, à espera de aprovação
+> **Estado:** v0.2, aprovado (decisões C1–C3 aceites)
 > **Fonte de verdade** da comunicação entre o front-end, a API e os serviços externos. Depende de `PRD.md` (v0.3), `ARCHITECTURE.md` (v0.2) e `DATABASE.md` (v0.2).
 > Regras de base: só as rotas que o PRD exige; autorização sempre no servidor; nenhum segredo no cliente; convenções iguais em todas as rotas.
 > **[DECISÃO Cx]** marca o que precisa de aprovação (resumo na secção 12).
@@ -503,7 +503,7 @@ Nenhuma chave, segredo ou token pode ter o prefixo `VITE_` (o Vite inclui-o no c
 
 ---
 
-## 14. Decisões que precisam de aprovação
+## 14. Decisões (aprovadas)
 
 | ID | Decisão | Proposta |
 |----|---------|----------|
