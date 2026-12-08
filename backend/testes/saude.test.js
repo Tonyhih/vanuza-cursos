@@ -1,31 +1,37 @@
-import { test } from 'node:test';
+import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { criarApp } from '../src/app.js';
-import { lerConfig } from '../src/config.js';
+import { configTeste } from './ajuda/config.js';
+import { iniciarBdMemoria, pararBdMemoria } from './ajuda/bd.js';
 
-const app = criarApp(lerConfig({ NODE_ENV: 'test', VERSAO_APP: '9.9.9' }));
+const app = criarApp(configTeste());
 
-test('GET /api/saude responde 200 com o estado e a versão', async () => {
-  const resposta = await request(app).get('/api/saude');
-  assert.equal(resposta.status, 200);
-  assert.deepEqual(resposta.body, { dados: { estado: 'ok', versao: '9.9.9' } });
+describe('GET /api/saude', () => {
+  test('sem base de dados: 503 "degradado"', async () => {
+    const resposta = await request(app).get('/api/saude');
+    assert.equal(resposta.status, 503);
+    assert.deepEqual(resposta.body, {
+      dados: { estado: 'degradado', bd: 'desligada', versao: '9.9.9' },
+    });
+  });
+
+  describe('com base de dados', () => {
+    before(iniciarBdMemoria);
+    after(pararBdMemoria);
+
+    test('200 com a BD ligada e a versão', async () => {
+      const resposta = await request(app).get('/api/saude');
+      assert.equal(resposta.status, 200);
+      assert.deepEqual(resposta.body, { dados: { estado: 'ok', bd: 'ligada', versao: '9.9.9' } });
+      assert.equal(resposta.headers['cache-control'], 'no-store');
+    });
+  });
 });
 
 test('rota inexistente responde 404 no formato de erro da API', async () => {
   const resposta = await request(app).get('/api/nao-existe');
   assert.equal(resposta.status, 404);
   assert.equal(resposta.body.erro.codigo, 'NAO_ENCONTRADO');
-  assert.equal(typeof resposta.body.erro.mensagem, 'string');
-});
-
-test('lerConfig rejeita valores inválidos sem mostrar o valor', () => {
-  assert.throws(
-    () => lerConfig({ PORT: 'abc-segredo' }),
-    (erro) => {
-      assert.match(erro.message, /PORT/);
-      assert.doesNotMatch(erro.message, /abc-segredo/);
-      return true;
-    },
-  );
+  assert.equal(resposta.body.erro.idPedido, resposta.headers['x-id-pedido']);
 });

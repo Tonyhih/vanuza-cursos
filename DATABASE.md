@@ -12,7 +12,7 @@
 | Item | Escolha |
 |------|---------|
 | Motor | **MongoDB** (Atlas, cluster partilhado **M0** gratuito, 512 MB, *replica set* de 3 nós, MongoDB 7 ou superior) |
-| Acesso | **Mongoose 8** a partir da API (Render). Nenhum outro cliente acede à base de dados. |
+| Acesso | **Mongoose** (versão atual, 9.x) a partir da API (Render). Nenhum outro cliente acede à base de dados. |
 | Bases | `vanuza_cursos` (produção), `vanuza_cursos_dev` (desenvolvimento). Testes usam `mongodb-memory-server`. |
 | Transações | Sim (o M0 é um *replica set*). Usadas só onde a secção 7 indica. |
 | Fuso horário | Todas as datas guardadas em **UTC** (`Date`). A conversão para `Africa/Luanda` (UTC+1, sem horário de verão) é feita na apresentação. |
@@ -334,7 +334,7 @@ Ao criar um token novo, os anteriores do mesmo utilizador são apagados.
 
 | Campo | Tipo | Regras |
 |-------|------|--------|
-| `_id` | String | Nome do ficheiro da migração (`001-indices-iniciais`). |
+| `_id` | String | Nome do ficheiro da migração (`001-configuracoes-iniciais`). |
 | `aplicadaEm` | Date | |
 
 ---
@@ -485,9 +485,9 @@ Os comandos exatos e o lembrete ficam no guia de operação (etapa 19).
 - Pasta `backend/migracoes/`, ficheiros `NNN-descricao.js`, cada um com uma função `aplicar(bd)` **idempotente**.
 - `npm run migrar`: aplica por ordem as que não estão em `migracoes`, regista cada uma. Corre localmente ou na *shell* do Render, com cópia de segurança feita antes.
 - Em produção, `autoIndex: false` no Mongoose (os índices são criados pela migração, não no arranque). Em desenvolvimento e testes, `autoIndex: true`.
-- Migrações iniciais:
-  - `001-indices-iniciais`: cria os 18 índices da secção 5 com `createIndexes` (nunca `syncIndexes`, que apaga índices não declarados).
-  - `002-configuracoes-iniciais`: cria o documento `configuracoes/geral` com valores por omissão (`$setOnInsert`), sem número de WhatsApp (a administradora preenche).
+- Migrações:
+  - `001-configuracoes-iniciais` (F2): cria o documento `configuracoes/geral` com valores por omissão (`$setOnInsert`), sem número de WhatsApp (a administradora preenche).
+  - Os índices da secção 5 entram **com cada módulo**, numa migração própria (`NNN-indices-<modulo>`, ex.: `002-indices-utilizadores` em F4), criados com `createIndexes` (nunca `syncIndexes`, que apaga índices não declarados). Assim, uma migração já registada nunca fica a faltar índices de módulos que ainda não existiam.
 - Uma migração que altere dados em massa tem de ser testada contra uma cópia de produção restaurada em `vanuza_cursos_dev`.
 
 ### 11.2 Dados iniciais

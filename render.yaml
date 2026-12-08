@@ -1,0 +1,24 @@
+# Blueprint do Render (ARCHITECTURE.md 10.1): API no plano gratuito.
+# Os segredos (MONGODB_URI e, mais tarde, JWT_SECRET e BREVO_API_KEY) são preenchidos
+# no painel do Render (sync: false); nunca neste ficheiro.
+services:
+  - type: web
+    name: vanuza-cursos-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/servidor.js
+    healthCheckPath: /api/saude
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '24'
+      - key: MONGODB_URI
+        sync: false
+      - key: CORS_ORIGENS
+        value: https://tonyhih.github.io

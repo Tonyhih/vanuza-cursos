@@ -80,7 +80,7 @@ O MCP (etapa 12) não é necessário para este projeto. A etapa 15 (depuração)
 | T2.3 | Middleware `idPedido` (`X-Id-Pedido`) e registos JSON sem dados sensíveis (máscara de e-mail). | `middleware/idPedido.js`, `utilitarios/registo.js` | Cabeçalho presente; máscara de e-mail |
 | T2.4 | Middleware `validar(esquemas)` (params, query, body; `strict`) e utilitários de paginação (`pagina`, `limite` ≤ 50). | `middleware/validar.js`, `utilitarios/paginacao.js` | 400 com `detalhes` por campo; limites de paginação |
 | T2.5 | Helmet, CORS com lista branca, `trust proxy`, limite de corpo 100 KB, limitador geral (300/15 min) e fábrica de limitadores por rota. | `app.js`, `middleware/limites.js` | Origem não permitida sem cabeçalhos CORS; 429 com `Retry-After` |
-| T2.6 | Executor de migrações (`npm run migrar`) + `001-indices-iniciais` (só os índices dos módulos já existentes; os outros entram com cada módulo) + `002-configuracoes-iniciais`. | `backend/migracoes/`, `scripts/` | Migrações idempotentes (correr 2 vezes) |
+| T2.6 | Executor de migrações (`npm run migrar`) + `001-configuracoes-iniciais`. Os índices entram com cada módulo, numa migração `NNN-indices-<modulo>` (DATABASE.md 11.1). | `backend/migracoes/`, `scripts/` | Migrações idempotentes (correr 2 vezes) |
 | T2.7 | `/api/saude` com *ping* à BD (200/503) e versão. | `modulos/saude/` | 200 ligada; 503 desligada |
 | T2.8 | `render.yaml` (Blueprint, plano gratuito, `healthCheckPath`); primeira publicação da API no Render ligada à base `vanuza_cursos_dev` para validar a infraestrutura. **[Aprovação do dono antes do deploy]** | raiz | `curl /api/saude` em produção → 200 |
 

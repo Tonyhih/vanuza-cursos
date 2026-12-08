@@ -35,6 +35,13 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      - name: Cache do MongoDB dos testes
+        if: matrix.projeto == 'backend'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('backend/package-lock.json') }}
+
       - name: Formatação (Prettier)
         run: npm run formatar:verificar
 
