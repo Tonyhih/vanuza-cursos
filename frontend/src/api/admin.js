@@ -49,3 +49,37 @@ export async function apagarCurso(id) {
 export async function validarYoutube(url) {
   return (await pedido('/api/admin/youtube/validar', { metodo: 'POST', corpo: { url } })).dados;
 }
+
+// Pedidos (API.md 7) -------------------------------------------------------------------------
+
+const caminhoPedido = (referencia) => `/api/admin/pedidos/${encodeURIComponent(referencia)}`;
+
+/** @returns {Promise<{ dados: object[], paginacao: object }>} */
+export async function listarPedidosAdmin({ estado, q, pagina = 1 } = {}) {
+  const pesquisa = new URLSearchParams({ pagina: String(pagina) });
+  if (estado) pesquisa.set('estado', estado);
+  if (q?.trim()) pesquisa.set('q', q.trim());
+  return pedido(`/api/admin/pedidos?${pesquisa}`);
+}
+
+export async function confirmarPedidoAdmin(referencia, { formaPagamento, notaInterna }) {
+  const corpo = {
+    formaPagamento,
+    ...(notaInterna?.trim() ? { notaInterna: notaInterna.trim() } : {}),
+  };
+  return (await pedido(`${caminhoPedido(referencia)}/confirmar`, { metodo: 'POST', corpo })).dados;
+}
+
+export async function rejeitarPedidoAdmin(referencia, motivo) {
+  return (
+    await pedido(`${caminhoPedido(referencia)}/rejeitar`, {
+      metodo: 'POST',
+      corpo: { motivo: motivo.trim() },
+    })
+  ).dados;
+}
+
+export async function cancelarPedidoAdmin(referencia, motivo) {
+  const corpo = motivo?.trim() ? { motivo: motivo.trim() } : {};
+  return (await pedido(`${caminhoPedido(referencia)}/cancelar`, { metodo: 'POST', corpo })).dados;
+}

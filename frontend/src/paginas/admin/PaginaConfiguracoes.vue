@@ -17,6 +17,7 @@ import { formatarTelefone } from '../../utilitarios/formatar.js';
 import { normalizarTelefone } from '../../utilitarios/validacao.js';
 import { mensagemErro } from '../../utilitarios/mensagensErro.js';
 import * as regras from '../../utilitarios/validacaoAdmin.js';
+import { preencherMensagem } from '../../utilitarios/whatsapp.js';
 
 const configuracoes = useConfiguracoes();
 const notificacoes = useNotificacoes();
@@ -230,11 +231,12 @@ const grupos = [contactos, redes, sobre, certificado];
 
 /** Exemplo da mensagem com valores fictícios. */
 const exemploMensagem = computed(() =>
-  contactos.formulario.valores.mensagemWhatsapp
-    .replaceAll('{nome}', 'Maria Domingos')
-    .replaceAll('{item}', 'Etiqueta à Mesa')
-    .replaceAll('{valor}', '25.000 Kz')
-    .replaceAll('{referencia}', 'CUR-7K3M9P'),
+  preencherMensagem(contactos.formulario.valores.mensagemWhatsapp, {
+    nome: 'Maria Domingos',
+    item: 'Etiqueta à Mesa',
+    valor: '25.000 Kz',
+    referencia: 'CUR-7K3M9P',
+  }),
 );
 
 async function carregar() {

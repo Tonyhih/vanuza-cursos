@@ -123,7 +123,7 @@ const textoVazio = computed(() =>
                 variante="secundario"
                 :para="{ name: 'admin-curso', params: { id: curso.id } }"
               >
-                Editar<span class="so-leitor-ecra"> {{ curso.titulo }}</span>
+                Editar<span class="so-leitor-ecra">{{ ` ${curso.titulo}` }}</span>
               </Botao>
             </td>
           </tr>
@@ -132,6 +132,8 @@ const textoVazio = computed(() =>
     </div>
   </div>
 </template>
+
+<style src="./tabela.css"></style>
 
 <style scoped>
 .cursos {
@@ -163,45 +165,6 @@ const textoVazio = computed(() =>
   margin-top: var(--esp-2);
 }
 
-/* Tabela (DESIGN 6.8): cabeçalho creme-100, linhas de 56 px, filete creme-200. */
-.tabela {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.tabela thead {
-  display: none;
-}
-
-.tabela tr {
-  display: grid;
-  gap: var(--esp-2);
-  padding: var(--esp-4);
-  margin-bottom: var(--esp-3);
-  background: var(--branco);
-  border: var(--filete);
-  border-radius: var(--raio-m);
-}
-
-.tabela th,
-.tabela td {
-  text-align: left;
-  font-weight: 400;
-}
-
-.tabela td[data-rotulo] {
-  display: flex;
-  gap: var(--esp-2);
-  align-items: center;
-}
-
-.tabela td[data-rotulo]::before {
-  content: attr(data-rotulo) ':';
-  min-width: 64px;
-  color: var(--tinta-500);
-  font-size: var(--tamanho-pequeno);
-}
-
 .tabela__curso {
   display: grid;
   gap: var(--esp-1);
@@ -220,54 +183,5 @@ const textoVazio = computed(() =>
   font-size: var(--tamanho-etiqueta);
   font-weight: 600;
   color: var(--ouro-700);
-}
-
-.tabela__acoes {
-  margin-top: var(--esp-2);
-}
-
-@media (min-width: 900px) {
-  .tabela thead {
-    display: table-header-group;
-  }
-
-  .tabela thead th {
-    padding: var(--esp-3) var(--esp-4);
-    background: var(--creme-100);
-    font-size: var(--tamanho-pequeno);
-    font-weight: 600;
-  }
-
-  .tabela tr {
-    display: table-row;
-    padding: 0;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-  }
-
-  .tabela tbody tr {
-    border-bottom: var(--filete);
-  }
-
-  .tabela th,
-  .tabela td {
-    height: 56px;
-    padding: var(--esp-3) var(--esp-4);
-    vertical-align: middle;
-  }
-
-  .tabela td[data-rotulo] {
-    display: table-cell;
-  }
-
-  .tabela td[data-rotulo]::before {
-    content: none;
-  }
-
-  .tabela__acoes {
-    margin: 0;
-    text-align: right;
-  }
 }
 </style>

@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 import { CHAVE_CATALOGO, useCatalogo } from '../src/stores/catalogo.js';
-import { CHAVE_CONFIGURACOES, useConfiguracoes } from '../src/stores/configuracoes.js';
-import { CHAVE_SESSAO } from '../src/stores/sessao.js';
+import { useConfiguracoes } from '../src/stores/configuracoes.js';
 import { reiniciarArranqueFrio } from '../src/composables/useArranqueFrio.js';
 import CartaoCurso from '../src/componentes/cursos/CartaoCurso.vue';
 import { erroApi, montar, montarApp, respostaApi, simularApi } from './montar.js';
@@ -199,25 +198,6 @@ describe('Página do curso', () => {
     const inscrever = wrapper.findAll('a').filter((a) => a.text() === 'Inscrever-me');
     expect(inscrever.length).toBeGreaterThan(0);
     expect(inscrever[0].attributes('href')).toBe('/entrar?regresso=/cursos/etiqueta-a-mesa');
-  });
-
-  it('com sessão, a inscrição combina-se no WhatsApp (até haver pedidos)', async () => {
-    const aluna = { id: 'u1', nome: 'Maria', papel: 'aluno' };
-    localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ token: 't', utilizador: aluna }));
-    // Configurações de uma visita anterior (na aplicação, main.js pede-as ao arrancar).
-    localStorage.setItem(CHAVE_CONFIGURACOES, JSON.stringify(CONFIG));
-    vi.stubGlobal(
-      'fetch',
-      simularApi([
-        ['GET', /^\/api\/auth\/eu$/, respostaApi(200, { dados: aluna })],
-        ...rotasCurso(),
-      ]),
-    );
-    const { wrapper } = await montarApp('/cursos/etiqueta-a-mesa');
-    await esperar(() => wrapper.text().includes('O que vai aprender'));
-    const inscrever = wrapper.findAll('a').find((a) => a.text().includes('Inscrever-me'));
-    expect(inscrever.attributes('href')).toMatch(/^https:\/\/wa\.me\/244923456789\?text=/);
-    expect(decodeURIComponent(inscrever.attributes('href'))).toContain('Etiqueta à Mesa');
   });
 
   it('curso inexistente: mensagem própria e ligação para os cursos', async () => {

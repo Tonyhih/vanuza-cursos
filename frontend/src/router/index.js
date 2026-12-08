@@ -33,6 +33,13 @@ export const rotas = [
     meta: { titulo: 'Curso', semWhatsapp: true },
   },
   {
+    // Pedido criado (DESIGN 12.4): ?referencia= vem da página do curso.
+    path: '/checkout/:slug',
+    name: 'pedido-criado',
+    component: () => import('../paginas/aluno/PaginaPedidoCriado.vue'),
+    meta: { titulo: 'Pedido registado', layout: 'focado', requerSessao: true },
+  },
+  {
     path: '/privacidade',
     name: 'privacidade',
     component: () => import('../paginas/publico/PaginaPrivacidade.vue'),
@@ -125,6 +132,12 @@ export const rotas = [
     name: 'admin-curso',
     component: () => import('../paginas/admin/PaginaEditorCurso.vue'),
     meta: { titulo: 'Editar curso', layout: 'admin', requerAdmin: true },
+  },
+  {
+    path: '/admin/pedidos',
+    name: 'admin-pedidos',
+    component: () => import('../paginas/admin/PaginaPedidos.vue'),
+    meta: { titulo: 'Pedidos', layout: 'admin', requerAdmin: true },
   },
   {
     path: '/admin/configuracoes',
