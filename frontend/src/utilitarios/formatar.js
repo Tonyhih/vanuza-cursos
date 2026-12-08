@@ -117,3 +117,15 @@ export function formatarHora(data) {
 export function formatarIntervaloHoras(inicio, fim) {
   return `${formatarHora(inicio)}–${formatarHora(fim)}`;
 }
+
+/**
+ * Telefone para mostrar e editar: os números de Angola ficam sem indicativo ("923 456 789");
+ * os restantes mantêm o formato internacional.
+ * @param {string} telefone em E.164, ex.: "+244923456789"
+ * @returns {string}
+ */
+export function formatarTelefone(telefone) {
+  const texto = String(telefone ?? '');
+  const angola = /^\+244(\d{3})(\d{3})(\d{3})$/.exec(texto);
+  return angola ? angola.slice(1).join(' ') : texto;
+}

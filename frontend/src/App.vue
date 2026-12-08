@@ -1,39 +1,45 @@
 <script setup>
-// Estrutura geral: faixa offline, "Saltar para o conteúdo", layout público, toasts.
-// Os layouts do aluno e da administração chegam em F4 (meta.layout).
-import { computed } from 'vue';
+// Estrutura geral: faixa offline, "Saltar para o conteúdo", layout da rota (meta.layout) e toasts.
+import { computed, defineAsyncComponent } from 'vue';
 import { useRoute } from 'vue-router';
 import FaixaOffline from './componentes/estados/FaixaOffline.vue';
-import CabecalhoPublico from './componentes/layout/CabecalhoPublico.vue';
-import Rodape from './componentes/layout/Rodape.vue';
-import BotaoWhatsappFlutuante from './componentes/layout/BotaoWhatsappFlutuante.vue';
 import Toasts from './componentes/base/Toasts.vue';
+import LayoutPublico from './layouts/LayoutPublico.vue';
+
+// Os layouts que o visitante não vê carregam-se só quando são precisos.
+const LayoutFocado = defineAsyncComponent(() => import('./layouts/LayoutFocado.vue'));
+const LayoutConta = defineAsyncComponent(() => import('./layouts/LayoutConta.vue'));
+const LayoutAdmin = defineAsyncComponent(() => import('./layouts/LayoutAdmin.vue'));
+
+const LAYOUTS = {
+  publico: LayoutPublico,
+  focado: LayoutFocado,
+  conta: LayoutConta,
+  admin: LayoutAdmin,
+};
 
 const route = useRoute();
-const mostrarWhatsapp = computed(() => !route.meta.semWhatsapp);
+const layout = computed(() => LAYOUTS[route.meta.layout] ?? LayoutPublico);
 </script>
 
 <template>
   <FaixaOffline />
   <a class="saltar-conteudo" href="#conteudo">Saltar para o conteúdo</a>
-  <CabecalhoPublico />
-  <main id="conteudo" tabindex="-1">
+  <component :is="layout">
     <RouterView />
-  </main>
-  <Rodape />
-  <BotaoWhatsappFlutuante v-if="mostrarWhatsapp" />
+  </component>
   <Toasts />
 </template>
 
 <style>
 /* Reserva o ecrã para a página: as páginas carregam-se de forma diferida e o rodapé
    não deve saltar quando chegam (CLS). */
-#conteudo {
+.conteudo-principal {
   min-height: 100vh;
   min-height: 100dvh;
 }
 
-#conteudo:focus {
+.conteudo-principal:focus {
   outline: none;
 }
 </style>

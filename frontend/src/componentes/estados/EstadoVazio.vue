@@ -1,50 +1,47 @@
 <script setup>
-// Estado vazio (DESIGN.md 8.1 e 8.3): ícone de traço dourado, título, frase e uma ação.
-import { Inbox } from 'lucide-vue-next';
-
+// Estado vazio (DESIGN.md 8.1): ícone de traço dourado (48 px), título em h3, uma frase, uma ação.
 defineProps({
+  icone: { type: [Object, Function], required: true },
   titulo: { type: String, required: true },
   texto: { type: String, default: '' },
-  icone: { type: [Object, Function], default: () => Inbox },
+  /** Nível do título: h3 por defeito; h2 quando vem logo a seguir ao h1 da página. */
+  nivel: { type: Number, default: 3, validator: (valor) => [2, 3].includes(valor) },
 });
 </script>
 
 <template>
-  <div class="vazio">
+  <div class="estado-vazio">
     <component
       :is="icone"
-      class="vazio__icone"
+      class="estado-vazio__icone"
       :size="48"
       :stroke-width="1.25"
       aria-hidden="true"
     />
-    <h3 class="vazio__titulo">{{ titulo }}</h3>
-    <p v-if="texto" class="vazio__texto">{{ texto }}</p>
-    <div v-if="$slots.acao" class="vazio__acao">
-      <slot name="acao" />
-    </div>
+    <component :is="`h${nivel}`" class="estado-vazio__titulo">{{ titulo }}</component>
+    <p v-if="texto" class="texto-secundario">{{ texto }}</p>
+    <div v-if="$slots.default" class="estado-vazio__acao"><slot /></div>
   </div>
 </template>
 
 <style scoped>
-.vazio {
+.estado-vazio {
   display: grid;
   justify-items: center;
   gap: var(--esp-3);
-  padding: var(--esp-8) var(--esp-4);
+  padding: var(--esp-12) var(--esp-4);
   text-align: center;
 }
 
-.vazio__icone {
-  color: var(--ouro-600);
+.estado-vazio__icone {
+  color: var(--ouro-700);
 }
 
-.vazio__texto {
-  max-width: 36ch;
-  color: var(--tinta-700);
+.estado-vazio__titulo {
+  font-size: 1.5rem;
 }
 
-.vazio__acao {
+.estado-vazio__acao {
   margin-top: var(--esp-2);
 }
 </style>

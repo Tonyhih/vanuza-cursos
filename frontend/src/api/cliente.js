@@ -36,6 +36,19 @@ export function definirFornecedorToken(fornecedor) {
   fornecedorToken = fornecedor;
 }
 
+/** @type {(erro: ErroApi) => void} */
+let tratadorSessaoExpirada = () => {};
+
+/**
+ * Chamado quando a API responde 401 NAO_AUTENTICADO a um pedido feito com sessão
+ * (token expirado ou revogado). A store de sessão limpa a sessão e leva para /entrar.
+ * Um 401 CREDENCIAIS_INVALIDAS (palavra-passe errada) não termina a sessão.
+ * @param {(erro: ErroApi) => void} tratador
+ */
+export function definirTratadorSessaoExpirada(tratador) {
+  tratadorSessaoExpirada = tratador;
+}
+
 function urlBase() {
   return (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 }
@@ -93,13 +106,17 @@ export async function pedido(
   if (!resposta.ok) {
     const corpoErro = await lerJson(resposta);
     const erro = corpoErro?.erro;
-    throw new ErroApi({
+    const erroApi = new ErroApi({
       estado: resposta.status,
       codigo: erro?.codigo ?? 'ERRO_DESCONHECIDO',
       mensagem: erro?.mensagem ?? 'Ocorreu um erro inesperado. Tente de novo.',
       detalhes: erro?.detalhes ?? [],
       idPedido: erro?.idPedido ?? idPedido,
     });
+    if (token && erroApi.estado === 401 && erroApi.codigo === 'NAO_AUTENTICADO') {
+      tratadorSessaoExpirada(erroApi);
+    }
+    throw erroApi;
   }
 
   if (resposta.status === 204) {

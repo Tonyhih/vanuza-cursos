@@ -4,6 +4,7 @@ import {
   formatarHora,
   formatarIntervaloHoras,
   formatarKz,
+  formatarTelefone,
 } from '../src/utilitarios/formatar.js';
 
 describe('formatarKz', () => {
@@ -47,5 +48,16 @@ describe('horas', () => {
     expect(formatarIntervaloHoras('2026-11-28T08:00:00.000Z', '2026-11-28T11:00:00.000Z')).toBe(
       '9h00–12h00',
     );
+  });
+});
+
+describe('formatarTelefone', () => {
+  it('mostra os números de Angola sem indicativo, em grupos de 3', () => {
+    expect(formatarTelefone('+244923456789')).toBe('923 456 789');
+  });
+
+  it('mantém os outros números como estão', () => {
+    expect(formatarTelefone('+351912345678')).toBe('+351912345678');
+    expect(formatarTelefone(undefined)).toBe('');
   });
 });
