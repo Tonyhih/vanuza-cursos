@@ -217,18 +217,20 @@ Para o botão da página do curso (Inscrever-me / Pagamento em confirmação / C
 #### `GET /api/eu/cursos/:slug`
 Conteúdo completo do curso para o leitor.
 - Exige inscrição ativa (ou `papel = admin`, que pode ver qualquer curso, mesmo em rascunho). Sem acesso → 403 `SEM_ACESSO_AO_CURSO`; curso inexistente/arquivado sem inscrição → 404.
-- `200` → `{ "dados": { "curso": CursoDetalhe com todas as aulas incluindo "idVideo" e "descricao", "progresso": { "aulasConcluidas": ["id", …], "ultimaAulaId", "percentagem", "concluidoEm" } } }`
+- `200` → `{ "dados": { "curso": CursoDetalhe com "estado" e todas as aulas incluindo "idVideo" e "descricao" (null se não houver), "progresso": { "aulasConcluidas": ["id", …], "ultimaAulaId", "percentagem", "concluidoEm" } } }`
+- O progresso só conta aulas que ainda existem no curso; `percentagem` = concluídas ÷ total, arredondada para baixo (100 só com todas). A administração sem inscrição vê o curso com progresso vazio, mas não guarda progresso (403).
 
 #### `PUT /api/eu/cursos/:slug/aulas/:aulaId/concluida`
 Marca como concluída (idempotente).
 - `200` → `{ "dados": { "progresso": {…}, "certificado": { "codigo": "VC-…" } | null } }`. Ao chegar a 100 %, emite o certificado (uma vez) e devolve-o.
-- `aulaId` que não pertence ao curso → 404. Sem acesso → 403.
+- `aulaId` que não pertence ao curso (ou com formato impossível) → 404. Sem acesso → 403.
+- Uma só atualização atómica: a lista, a percentagem e `concluidoEm` mudam juntos, mesmo com toques simultâneos. `concluidoEm` fica na primeira vez que chega a 100 % e não se apaga ao desmarcar.
 
 #### `DELETE /api/eu/cursos/:slug/aulas/:aulaId/concluida`
 Desmarca (idempotente). `200` → `{ "dados": { "progresso": {…} } }`. Não revoga certificados já emitidos.
 
 #### `PUT /api/eu/cursos/:slug/ultima-aula`
-Corpo: `{ "aulaId": "…" }` → `204`. Chamado ao abrir uma aula (RF-33).
+Corpo: `{ "aulaId": "…" }` → `204`. Chamado ao abrir uma aula (RF-33). Aula de outro curso → 404.
 
 ### Pedidos e inscrições em workshops
 
@@ -337,10 +339,10 @@ Corpo: `{ "url": "https://youtu.be/dQw4w9WgXcQ" }`
 | Método e rota | Função | Respostas |
 |---------------|--------|-----------|
 | `GET /api/admin/alunos?q=…&pagina=…` | Lista de utilizadores com `papel = aluno`, por `criadoEm` desc. `q` sobre nome, e-mail, telefone. | 200 paginado: `{ id, nome, email, telefone, ativo, criadoEm, ultimoAcessoEm, cursosAtivos }` |
-| `GET /api/admin/alunos/:id` | Perfil + inscrições (com progresso) + pedidos recentes + certificados | 200 |
+| `GET /api/admin/alunos/:id` | Perfil + inscrições (`{ curso: { id, slug, titulo, totalAulas }, ativa, origem, concedidaEm, retiradaEm, motivoRetirada, progresso: { percentagem, aulasConcluidas, concluidoEm } }`, ativas primeiro) + 20 pedidos recentes (`PedidoAdmin`) + certificados | 200; 404 se não for um aluno |
 | `PATCH /api/admin/alunos/:id` | `{ "ativo": false \| true }`. Desativar incrementa `versaoToken`. Não se pode desativar a si própria nem a outra admin. | 200; 422 |
 | `POST /api/admin/alunos/:id/acessos` | `{ "cursoId": "…" }`. Concede acesso manual (cria ou reativa a inscrição, `origem: "manual"`). | 201/200; 409 `JA_TEM_ACESSO` |
-| `POST /api/admin/alunos/:id/acessos/:cursoId/retirar` | `{ "motivo": "…" }` (3–300). `ativa = false`, mantém o progresso. | 200; 404 se não houver inscrição |
+| `POST /api/admin/alunos/:id/acessos/:cursoId/retirar` | `{ "motivo": "…" }` (3–300). `ativa = false`, mantém o progresso. Idempotente: uma inscrição já retirada é devolvida como está. | 200 (a inscrição, como na ficha); 404 se não houver inscrição |
 
 ### Certificados
 | Método e rota | Função | Respostas |
