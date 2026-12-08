@@ -89,6 +89,16 @@ export function formatarData(data, estilo = 'curta') {
 }
 
 /**
+ * Partes da data para o crachá de data (DESIGN.md 6.4): { dia: 28, mes: 'NOV', ano: 2026 }.
+ * @param {Date | string} data
+ * @returns {{ dia: number, mes: string, ano: number }}
+ */
+export function partesCrachaData(data) {
+  const { dia, mes, ano } = partes(data);
+  return { dia, mes: MESES_CURTOS[mes - 1].replace('.', '').toUpperCase(), ano };
+}
+
+/**
  * Hora no fuso de Luanda: "9h00".
  * @param {Date | string} data
  * @returns {string}

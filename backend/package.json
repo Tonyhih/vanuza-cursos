@@ -12,7 +12,8 @@
     "start": "node src/servidor.js",
     "test": "node --test \"testes/**/*.test.js\"",
     "lint": "eslint .",
-    "formatar": "prettier --write ."
+    "formatar": "prettier --write . --ignore-path ../.gitignore --ignore-path ../.prettierignore",
+    "formatar:verificar": "prettier --check . --ignore-path ../.gitignore --ignore-path ../.prettierignore"
   },
   "dependencies": {
     "express": "^5.3.0",

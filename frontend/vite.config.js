@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'jsdom',
       include: ['testes/**/*.test.js'],
+      setupFiles: ['testes/preparar.js'],
     },
   };
 });
