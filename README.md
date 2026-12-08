@@ -69,12 +69,23 @@ Correm no computador da equipa, em `backend/`, contra a base de `MONGODB_URI` do
 
 | Comando | O que faz |
 |---------|-----------|
-| `npm run criar-admin` | Cria a conta de administração (pede os dados no terminal). |
+| `npm run criar-admin` | Cria a conta de administração (pede os dados no terminal). Em produção, ver "API em produção". |
 | `npm run dados-exemplo` | Cria dados fictícios para desenvolvimento: 3 alunos, 3 cursos, 1 workshop, pedidos e um certificado. Os e-mails são `@exemplo.ao` e a palavra-passe é `exemplo-vanuza-2026`. Recusa produção (`NODE_ENV=production` ou a base `vanuza_cursos`) e uma base que já tenha cursos ou pedidos. Com `-- --limpar`, apaga primeiro todos os dados da base (exceto o registo das migrações). |
 | `npm run limpar-participantes` | Prazos de conservação (DATABASE.md 9.2): apaga o nome e a idade dos participantes dos workshops com mais de 12 meses e cancela os pedidos pendentes com mais de 30 dias. Correr uma vez por mês; pode repetir-se sem efeitos extra. |
 | `npm run eliminar-conta -- <email>` | Eliminação de conta a pedido (DATABASE.md 9.3), numa transação: anonimiza a conta, apaga os participantes dos seus pedidos (o histórico de pagamentos fica), revoga os certificados, retira os acessos e apaga os pedidos de recuperação. Pede confirmação (escrever `ELIMINAR`); `--sim` salta a pergunta. Não pode ser desfeito. Não elimina contas de administração. |
 
 Antes de `limpar-participantes` e `eliminar-conta` em produção, faça uma cópia de segurança (DATABASE.md 10).
+
+## API em produção (Render)
+
+O build do Render corre `npm ci --omit=dev && npm run migrar && npm run preparar-producao`. O plano gratuito não tem consola, por isso a primeira administradora e o WhatsApp inicial são criados no deploy, a partir de variáveis de ambiente:
+
+| Variável | Quando | O que faz |
+|----------|--------|-----------|
+| `ADMIN_NOME`, `ADMIN_EMAIL`, `ADMIN_TELEFONE`, `ADMIN_PALAVRA_PASSE` | Só no primeiro deploy | Criam a administradora se o e-mail ainda não existir. Uma conta existente nunca é alterada. **Apague as quatro no Render logo a seguir.** |
+| `WHATSAPP_INICIAL` | Pode ficar | Grava o número nas configurações se ainda não houver nenhum. Depois, quem manda é Admin › Configurações. |
+
+Sem estas variáveis, `preparar-producao` não faz nada.
 
 ## Publicação do site (GitHub Pages)
 

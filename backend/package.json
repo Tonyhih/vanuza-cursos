@@ -16,6 +16,7 @@
     "formatar:verificar": "prettier --check . --ignore-path ../.gitignore --ignore-path ../.prettierignore",
     "migrar": "node --env-file-if-exists=.env scripts/migrar.js",
     "criar-admin": "node --env-file-if-exists=.env scripts/criar-admin.js",
+    "preparar-producao": "node --env-file-if-exists=.env scripts/preparar-producao.js",
     "dados-exemplo": "node --env-file-if-exists=.env scripts/dados-exemplo.js",
     "limpar-participantes": "node --env-file-if-exists=.env scripts/limpar-participantes.js",
     "eliminar-conta": "node --env-file-if-exists=.env scripts/eliminar-conta.js"
