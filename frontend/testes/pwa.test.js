@@ -185,11 +185,27 @@ describe('convite para instalar', () => {
       'fetch',
       simularApi([
         ['GET', /^\/api\/auth\/eu$/, respostaApi(200, { dados: ADMIN })],
-        ['GET', /./, respostaApi(200, { dados: {} })],
+        [
+          'GET',
+          /^\/api\/admin\/painel$/,
+          respostaApi(200, {
+            dados: {
+              pedidosPendentes: 0,
+              alunos: 0,
+              inscricoesAtivas: 0,
+              receitaMesKz: 0,
+              pendentesMaisAntigos: [],
+            },
+          }),
+        ],
+        ['GET', /./, respostaApi(200, { dados: { estado: 'ok' } })],
       ]),
     );
     const { wrapper, router } = await montarApp('/admin');
-    await flushPromises();
+    await vi.waitFor(async () => {
+      await flushPromises();
+      expect(wrapper.find('.indicador').exists()).toBe(true);
+    });
     expect(router.currentRoute.value.name).toBe('admin');
     expect(wrapper.text()).not.toContain('Instale a Vanuza Cursos');
 
