@@ -15,7 +15,10 @@
     "formatar": "prettier --write . --ignore-path ../.gitignore --ignore-path ../.prettierignore",
     "formatar:verificar": "prettier --check . --ignore-path ../.gitignore --ignore-path ../.prettierignore",
     "migrar": "node --env-file-if-exists=.env scripts/migrar.js",
-    "criar-admin": "node --env-file-if-exists=.env scripts/criar-admin.js"
+    "criar-admin": "node --env-file-if-exists=.env scripts/criar-admin.js",
+    "dados-exemplo": "node --env-file-if-exists=.env scripts/dados-exemplo.js",
+    "limpar-participantes": "node --env-file-if-exists=.env scripts/limpar-participantes.js",
+    "eliminar-conta": "node --env-file-if-exists=.env scripts/eliminar-conta.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
