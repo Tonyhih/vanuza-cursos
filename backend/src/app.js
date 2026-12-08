@@ -1,4 +1,5 @@
 import { criarRotasAlunosAdmin } from './modulos/alunos/rotas.js';
+import { criarRotasPainel } from './modulos/painel/rotas.js';
 import { criarRotasCursosAluno } from './modulos/progresso/rotas.js';
 import express, { Router } from 'express';
 import helmet from 'helmet';
@@ -107,6 +108,7 @@ export function criarApp(
   // Todo o router exige sessão de administradora, antes de qualquer rota (API.md 2.2).
   const admin = Router();
   admin.use(semCache, autenticacao, exigirAdmin);
+  admin.use('/painel', criarRotasPainel());
   admin.use('/configuracoes', criarRotasConfiguracoesAdmin());
   admin.use('/cursos', criarRotasCursosAdmin());
   admin.use('/workshops', criarRotasWorkshopsAdmin());

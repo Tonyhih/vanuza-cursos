@@ -220,7 +220,7 @@ describe('sessão (autenticacao)', () => {
     // O papel vem da base de dados, não do token.
     await Utilizador.updateOne({ _id: id }, { papel: 'admin' });
     const admin = await comToken(request(app).get('/api/admin/painel'), token);
-    assert.equal(admin.status, 404); // rota ainda não existe (F5), mas passou a autorização
+    assert.equal(admin.status, 200);
   });
 });
 
@@ -399,6 +399,6 @@ describe('criarAdministradora (npm run criar-admin)', () => {
       palavraPasse: 'protocolo-elegante-1',
     });
     const { token } = (await entrar('admin@exemplo.ao', 'protocolo-elegante-1')).body.dados;
-    assert.equal((await comToken(request(app).get('/api/admin/painel'), token)).status, 404);
+    assert.equal((await comToken(request(app).get('/api/admin/painel'), token)).status, 200);
   });
 });
