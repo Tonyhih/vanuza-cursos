@@ -41,3 +41,28 @@ Se não foi você, ignore este e-mail: a sua palavra-passe continua a mesma.`;
 
   return { assunto, texto, html };
 }
+
+/**
+ * Pedido confirmado (T7.4): o acesso ao curso já está aberto.
+ * @param {{ nome: string, descricaoItem: string, referencia: string, link: string }} dados
+ */
+export function emailPedidoConfirmado({ nome, descricaoItem, referencia, link }) {
+  const assunto = `Pagamento confirmado: ${descricaoItem}`;
+  const texto = `Olá, ${nome}.
+
+Confirmámos o pagamento do pedido ${referencia} (${descricaoItem}).
+O curso já está disponível na sua conta:
+
+${link}
+
+Bons estudos!`;
+
+  const html = envolver(
+    'Pagamento confirmado',
+    `<p style="margin:0 0 16px;line-height:1.6">Olá, ${escapar(nome)}.</p>
+<p style="margin:0 0 24px;line-height:1.6">Confirmámos o pagamento do pedido <strong>${escapar(referencia)}</strong> (${escapar(descricaoItem)}). O curso já está disponível na sua conta.</p>
+<p style="margin:0 0 24px"><a href="${escapar(link)}" style="display:inline-block;background:#8A6A1F;color:#FFFFFF;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:bold">Começar o curso</a></p>
+<p style="margin:0;font-size:13px;line-height:1.6;color:#6B6157">Bons estudos!</p>`,
+  );
+  return { assunto, html, texto };
+}

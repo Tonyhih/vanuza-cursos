@@ -166,8 +166,16 @@ describe('GET /api/admin/cursos', () => {
     const b = (await criar({ ...CURSO, titulo: 'Curso B', ordem: 1 })).body.dados;
     await mudarEstado(a.id, 'publicado', 0);
     await colecao('inscricoes').insertMany([
-      { cursoId: new mongoose.Types.ObjectId(a.id), ativa: true },
-      { cursoId: new mongoose.Types.ObjectId(a.id), ativa: false },
+      {
+        alunoId: new mongoose.Types.ObjectId(),
+        cursoId: new mongoose.Types.ObjectId(a.id),
+        ativa: true,
+      },
+      {
+        alunoId: new mongoose.Types.ObjectId(),
+        cursoId: new mongoose.Types.ObjectId(a.id),
+        ativa: false,
+      },
     ]);
 
     const lista = (await comToken(request(app).get('/api/admin/cursos'))).body.dados;
