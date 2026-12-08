@@ -1,6 +1,6 @@
 # DESIGN — Vanuza Cursos
 
-> **Estado:** v0.1, à espera de aprovação
+> **Estado:** v0.2, aprovado (decisões DS1–DS6 aceites com as propostas da secção 14)
 > **Fonte de verdade** para o visual e a experiência de utilização. Depende de `PRD.md` (v0.3).
 > Qualquer ecrã novo usa as regras e os componentes deste documento. Se faltar uma regra, acrescenta-se aqui antes de se inventar um estilo pontual.
 > **[DECISÃO]** marca o que precisa de aprovação (resumo na secção 13).
@@ -465,7 +465,7 @@ Ver 6.6. Cabeçalho simplificado (seta "Voltar ao curso", título do curso, prog
 
 ---
 
-## 14. Decisões que precisam de aprovação
+## 14. Decisões (aprovadas)
 
 | ID | Decisão | Proposta |
 |----|---------|----------|

@@ -1,6 +1,6 @@
 # ARCHITECTURE — Vanuza Cursos
 
-> **Estado:** v0.1, à espera de aprovação
+> **Estado:** v0.2, aprovado (decisões A1–A8 aceites)
 > **Fonte de verdade** sobre como o produto é construído. Depende de `PRD.md` (v0.3) e `DESIGN.md` (v0.1).
 > Princípio: **a arquitetura mais simples que funcione de forma fiável nos planos gratuitos**. Um front-end estático, uma API monolítica, uma base de dados. Sem microsserviços, filas, caches externas nem contentores próprios.
 > **[DECISÃO Ax]** marca o que precisa de aprovação (resumo na secção 16).
@@ -486,15 +486,17 @@ Nada da coluna "Quando crescer" é implementado no MVP. A arquitetura não fecha
 
 ---
 
-## 16. Decisões que precisam de aprovação
+## 16. Decisões
 
-| ID | Decisão | Proposta |
-|----|---------|----------|
-| **A1** | Bootstrap ou CSS próprio | CSS próprio com os tokens do DESIGN.md (o Bootstrap daria o aspeto genérico que o DESIGN quer evitar e pesa mais). |
-| **A2** | JavaScript ou TypeScript | JavaScript + JSDoc + Zod. |
-| **A3** | Rotas *history* vs. *hash* | *History* + páginas de partilha geradas + `404.html`. |
-| **A4** | Botão "Atualizar site" na administração | Desejável, não obrigatório; até lá, build diária e em cada `push`. |
-| **A5** | Atlas aberto a `0.0.0.0/0` | Aceitar (o Render gratuito não tem IP fixo), com as mitigações descritas. |
-| **A6** | JWT em `localStorage` (7 dias) | Aceitar no MVP; migrar para cookie `HttpOnly` com domínio próprio. |
-| **A7** | Remetente dos e-mails | E-mail da marca verificado no Brevo; qual? |
-| **A8** | Monitor que mantém a API acordada | Usar UptimeRobot gratuito a cada 5 minutos. |
+Todas aprovadas.
+
+| ID | Decisão | Resultado |
+|----|---------|-----------|
+| **A1** | Bootstrap ou CSS próprio | ✅ CSS próprio com os tokens do DESIGN.md. |
+| **A2** | JavaScript ou TypeScript | ✅ JavaScript + JSDoc + Zod. |
+| **A3** | Rotas *history* vs. *hash* | ✅ *History* + páginas de partilha geradas + `404.html`. |
+| **A4** | Botão "Atualizar site" na administração | ✅ Desejável, não obrigatório; build diária e em cada `push`. |
+| **A5** | Atlas aberto a `0.0.0.0/0` | ✅ Aceite, com as mitigações descritas. |
+| **A6** | JWT em `localStorage` (7 dias) | ✅ Aceite no MVP; cookie `HttpOnly` quando houver domínio próprio. |
+| **A7** | Remetente dos e-mails | ✅ E-mail indicado pelo dono do projeto, verificado no Brevo e configurado só em `EMAIL_REMETENTE` no Render (não fica escrito no repositório). Por ser um endereço de webmail, há mais risco de os e-mails irem para o spam; recomenda-se um domínio próprio no futuro. |
+| **A8** | Monitor que mantém a API acordada | ✅ UptimeRobot gratuito a cada 5 minutos em `/api/saude`. |
