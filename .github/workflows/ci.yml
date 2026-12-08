@@ -36,7 +36,7 @@ jobs:
         run: npm ci
 
       - name: Formatação (Prettier)
-        run: npx prettier --check .
+        run: npm run formatar:verificar
 
       - name: Lint
         run: npm run lint

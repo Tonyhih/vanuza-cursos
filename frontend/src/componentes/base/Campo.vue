@@ -1,0 +1,162 @@
+<script setup>
+// Campo de formulário do DESIGN.md 6.2 (etiqueta visível, ajuda, erro, +244, "Mostrar").
+import { computed, ref, useId } from 'vue';
+import { CircleAlert } from 'lucide-vue-next';
+
+const modelo = defineModel({ type: [String, Number], default: '' });
+
+const props = defineProps({
+  rotulo: { type: String, required: true },
+  tipo: {
+    type: String,
+    default: 'text',
+    validator: (valor) => ['text', 'email', 'tel', 'password', 'number', 'url'].includes(valor),
+  },
+  ajuda: { type: String, default: '' },
+  erro: { type: String, default: '' },
+  opcional: { type: Boolean, default: false },
+  autocomplete: { type: String, default: undefined },
+  inputmode: { type: String, default: undefined },
+  maxlength: { type: Number, default: undefined },
+  desativado: { type: Boolean, default: false },
+});
+
+const id = useId();
+const idAjuda = `${id}-ajuda`;
+const idErro = `${id}-erro`;
+const mostrarSegredo = ref(false);
+
+const tipoEfetivo = computed(() =>
+  props.tipo === 'password' && mostrarSegredo.value ? 'text' : props.tipo,
+);
+
+const descricao = computed(
+  () =>
+    [props.ajuda ? idAjuda : null, props.erro ? idErro : null].filter(Boolean).join(' ') ||
+    undefined,
+);
+</script>
+
+<template>
+  <div class="campo" :class="{ 'campo--erro': erro }">
+    <label class="campo__rotulo" :for="id">
+      {{ rotulo }}
+      <span v-if="opcional" class="campo__opcional">(opcional)</span>
+    </label>
+    <p v-if="ajuda" :id="idAjuda" class="campo__ajuda">{{ ajuda }}</p>
+    <div class="campo__caixa">
+      <span v-if="tipo === 'tel'" class="campo__prefixo" aria-hidden="true">+244</span>
+      <input
+        :id="id"
+        v-model="modelo"
+        class="campo__entrada"
+        :type="tipoEfetivo"
+        :required="!opcional"
+        :aria-invalid="erro ? 'true' : undefined"
+        :aria-describedby="descricao"
+        :autocomplete="autocomplete"
+        :inputmode="inputmode"
+        :maxlength="maxlength"
+        :disabled="desativado"
+      />
+      <button
+        v-if="tipo === 'password'"
+        type="button"
+        class="campo__mostrar"
+        :aria-pressed="mostrarSegredo ? 'true' : 'false'"
+        @click="mostrarSegredo = !mostrarSegredo"
+      >
+        {{ mostrarSegredo ? 'Esconder' : 'Mostrar' }}
+      </button>
+    </div>
+    <p v-if="erro" :id="idErro" class="campo__erro">
+      <CircleAlert :size="16" aria-hidden="true" />
+      <span>{{ erro }}</span>
+    </p>
+  </div>
+</template>
+
+<style scoped>
+.campo {
+  display: grid;
+  gap: var(--esp-1);
+}
+
+.campo__rotulo {
+  font-size: var(--tamanho-pequeno);
+  font-weight: 500;
+  color: var(--tinta-900);
+}
+
+.campo__opcional,
+.campo__ajuda {
+  font-size: var(--tamanho-pequeno);
+  font-weight: 400;
+  color: var(--tinta-500);
+}
+
+.campo__caixa {
+  display: flex;
+  align-items: stretch;
+  min-height: 48px;
+  background: var(--branco);
+  border: 1px solid var(--tinta-400);
+  border-radius: var(--raio-s);
+  transition: border-color var(--duracao-rapida) var(--curva-saida);
+}
+
+.campo__caixa:focus-within {
+  border-color: var(--ouro-700);
+  outline: 2px solid var(--ouro-700);
+  outline-offset: 2px;
+}
+
+.campo--erro .campo__caixa {
+  border-color: var(--erro);
+}
+
+.campo__prefixo {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--esp-3);
+  border-right: 1px solid var(--creme-200);
+  color: var(--tinta-700);
+}
+
+.campo__entrada {
+  flex: 1;
+  min-width: 0;
+  padding: var(--esp-3);
+  border: 0;
+  background: transparent;
+  font-size: 1rem; /* 16 px evita o zoom automático do iOS */
+}
+
+.campo__entrada:focus {
+  outline: none;
+}
+
+.campo__entrada:disabled {
+  color: var(--tinta-500);
+  cursor: not-allowed;
+}
+
+.campo__mostrar {
+  min-width: var(--alvo-minimo);
+  padding-inline: var(--esp-3);
+  border: 0;
+  background: transparent;
+  color: var(--ouro-700);
+  font-size: var(--tamanho-pequeno);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.campo__erro {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-1);
+  font-size: var(--tamanho-pequeno);
+  color: var(--erro);
+}
+</style>

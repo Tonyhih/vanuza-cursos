@@ -1,33 +1,20 @@
 <script setup>
-// Página provisória do setup (F1). A landing page completa chega em F3 (T3.5).
+// Landing page (DESIGN.md 12.1). Secções estáticas em F3; cursos e workshop reais em F6 e F9.
+import SecaoHero from './inicio/SecaoHero.vue';
+import SecaoWorkshop from './inicio/SecaoWorkshop.vue';
+import SecaoCursos from './inicio/SecaoCursos.vue';
+import SecaoComoFunciona from './inicio/SecaoComoFunciona.vue';
+import SecaoSobre from './inicio/SecaoSobre.vue';
+import SecaoPerguntas from './inicio/SecaoPerguntas.vue';
+import SecaoChamada from './inicio/SecaoChamada.vue';
 </script>
 
 <template>
-  <section class="inicio contentor secao">
-    <p class="texto-etiqueta inicio__sobretitulo">Cursos online e workshops</p>
-    <h1 class="texto-display">Vanuza Cursos</h1>
-    <hr class="filete-titulo" />
-    <p class="texto-corpo-lg texto-secundario largura-leitura inicio__texto">
-      A plataforma está em construção. Em breve poderá conhecer os nossos cursos e inscrever-se nos
-      próximos workshops.
-    </p>
-  </section>
+  <SecaoHero />
+  <SecaoWorkshop />
+  <SecaoCursos />
+  <SecaoComoFunciona />
+  <SecaoSobre />
+  <SecaoPerguntas />
+  <SecaoChamada />
 </template>
-
-<style scoped>
-.inicio {
-  min-height: 70vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.inicio__sobretitulo {
-  color: var(--ouro-700);
-  margin-bottom: var(--esp-3);
-}
-
-.inicio__texto {
-  margin-top: var(--esp-6);
-}
-</style>

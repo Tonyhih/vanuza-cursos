@@ -43,7 +43,8 @@ Em cada projeto (`backend/` e `frontend/`):
 ```bash
 npm test          # testes
 npm run lint      # ESLint
-npm run formatar  # Prettier
+npm run formatar  # Prettier (corrige)
+npm run formatar:verificar  # Prettier (só verifica, como no CI)
 npm run build     # só no frontend
 ```
 
