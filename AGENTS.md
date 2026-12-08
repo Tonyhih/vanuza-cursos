@@ -1,6 +1,6 @@
 # AGENTS — Regras para o agente de código
 
-> **Estado:** v0.1, à espera de aprovação
+> **Estado:** v0.2, aprovado
 > Regras **obrigatórias** para qualquer agente de código (e pessoa) que trabalhe neste repositório, durante todo o desenvolvimento.
 > Fontes de verdade, por ordem: `PRD.md` → `DESIGN.md` → `ARCHITECTURE.md` → `DATABASE.md` → `API.md` → este ficheiro. O plano de trabalho está em `IMPLEMENTATION_PLAN.md`.
 
