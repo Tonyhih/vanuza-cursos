@@ -9,6 +9,20 @@ export async function criarPedidoCurso(cursoId) {
     .dados;
 }
 
+/**
+ * Pede um lugar numa sessão de workshop. O preço é decidido pela API; o pedido pendente não
+ * reserva a vaga.
+ * @param {{ workshopId: string, sessaoId: string, participante: { nome: string, idade?: number } }} dados
+ */
+export async function criarPedidoWorkshop({ workshopId, sessaoId, participante }) {
+  return (
+    await pedido('/api/eu/pedidos', {
+      metodo: 'POST',
+      corpo: { tipo: 'workshop', workshopId, sessaoId, participante },
+    })
+  ).dados;
+}
+
 /** @returns {Promise<{ dados: object[], paginacao: object }>} */
 export async function listarPedidos({ pagina = 1, tipo } = {}) {
   const pesquisa = new URLSearchParams({ pagina: String(pagina) });

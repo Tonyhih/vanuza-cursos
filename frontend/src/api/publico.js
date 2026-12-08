@@ -15,3 +15,16 @@ export async function obterCatalogo() {
 export async function obterCurso(slug) {
   return (await pedido(`/api/publico/cursos/${encodeURIComponent(slug)}`)).dados;
 }
+
+/**
+ * WorkshopCartao[]: `futuros` (por data asc) ou os últimos 12 `passados`.
+ * @param {'futuros' | 'passados'} [quando]
+ */
+export async function listarWorkshops(quando = 'futuros') {
+  return (await pedido(`/api/publico/workshops?quando=${quando}`)).dados;
+}
+
+/** WorkshopDetalhe: temas, local completo e sessões com vagas disponíveis. */
+export async function obterWorkshop(slug) {
+  return (await pedido(`/api/publico/workshops/${encodeURIComponent(slug)}`)).dados;
+}

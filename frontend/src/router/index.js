@@ -40,6 +40,37 @@ export const rotas = [
     meta: { titulo: 'Pedido registado', layout: 'focado', requerSessao: true },
   },
   {
+    path: '/workshops',
+    name: 'workshops',
+    component: () => import('../paginas/publico/PaginaWorkshops.vue'),
+    meta: {
+      titulo: 'Workshops',
+      descricao:
+        'Workshops presenciais de etiqueta para crianças e adultos, em Luanda. Datas, sessões e inscrições.',
+    },
+  },
+  {
+    path: '/workshops/:slug',
+    name: 'workshop',
+    component: () => import('../paginas/publico/PaginaWorkshop.vue'),
+    // O título real (nome do workshop) é aplicado pela página com useTitulo.
+    meta: { titulo: 'Workshop' },
+  },
+  {
+    // Inscrição (DESIGN 12.6): sessão, participante e idade num só passo.
+    path: '/workshops/:slug/inscrever',
+    name: 'workshop-inscrever',
+    component: () => import('../paginas/aluno/PaginaInscricaoWorkshop.vue'),
+    meta: { titulo: 'Inscrição no workshop', layout: 'focado', requerSessao: true },
+  },
+  {
+    // Pedido de workshop criado: o mesmo ecrã do pedido de curso (DESIGN 12.4).
+    path: '/workshops/:slug/pedido',
+    name: 'workshop-pedido',
+    component: () => import('../paginas/aluno/PaginaPedidoCriado.vue'),
+    meta: { titulo: 'Pedido registado', layout: 'focado', requerSessao: true },
+  },
+  {
     path: '/privacidade',
     name: 'privacidade',
     component: () => import('../paginas/publico/PaginaPrivacidade.vue'),

@@ -140,6 +140,12 @@ onMounted(() => carregar());
               >
                 {{ pedido.descricaoItem }}
               </RouterLink>
+              <RouterLink
+                v-else-if="pedido.workshop"
+                :to="{ name: 'workshop', params: { slug: pedido.workshop.slug } }"
+              >
+                {{ pedido.descricaoItem }}
+              </RouterLink>
               <template v-else>{{ pedido.descricaoItem }}</template>
             </h2>
             <p class="pedido__dados texto-pequeno">
@@ -178,7 +184,14 @@ onMounted(() => carregar());
               </Botao>
             </div>
             <div v-else-if="pedido.estado === 'confirmado'" class="pedido__acoes">
-              <Botao variante="secundario" :para="{ name: 'conta-cursos' }">
+              <Botao
+                v-if="pedido.tipo === 'workshop'"
+                variante="secundario"
+                :para="{ name: 'conta-workshops' }"
+              >
+                Ver as minhas inscrições
+              </Botao>
+              <Botao v-else variante="secundario" :para="{ name: 'conta-cursos' }">
                 Ir para os meus cursos
               </Botao>
             </div>
