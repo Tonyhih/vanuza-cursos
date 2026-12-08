@@ -1,0 +1,28 @@
+{
+  "name": "vanuza-cursos-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API da plataforma Vanuza Cursos",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/servidor.js",
+    "start": "node src/servidor.js",
+    "test": "node --test \"testes/**/*.test.js\"",
+    "lint": "eslint .",
+    "formatar": "prettier --write ."
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "supertest": "^7.3.2"
+  }
+}
