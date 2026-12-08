@@ -1,0 +1,88 @@
+/* Tabelas da administração: cartões no telemóvel, tabela a partir de 900 px. */
+/* DESIGN 6.8: cabeçalho creme-100, linhas de 56 px, filete creme-200. */
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela thead {
+  display: none;
+}
+
+.tabela tr {
+  display: grid;
+  gap: var(--esp-2);
+  padding: var(--esp-4);
+  margin-bottom: var(--esp-3);
+  background: var(--branco);
+  border: var(--filete);
+  border-radius: var(--raio-m);
+}
+
+.tabela th,
+.tabela td {
+  text-align: left;
+  font-weight: 400;
+}
+
+.tabela td[data-rotulo] {
+  display: flex;
+  gap: var(--esp-2);
+  align-items: center;
+}
+
+.tabela td[data-rotulo]::before {
+  content: attr(data-rotulo) ':';
+  min-width: 64px;
+  color: var(--tinta-500);
+  font-size: var(--tamanho-pequeno);
+}
+
+.tabela__acoes {
+  margin-top: var(--esp-2);
+}
+
+@media (min-width: 900px) {
+  .tabela thead {
+    display: table-header-group;
+  }
+
+  .tabela thead th {
+    padding: var(--esp-3) var(--esp-4);
+    background: var(--creme-100);
+    font-size: var(--tamanho-pequeno);
+    font-weight: 600;
+  }
+
+  .tabela tr {
+    display: table-row;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .tabela tbody tr {
+    border-bottom: var(--filete);
+  }
+
+  .tabela th,
+  .tabela td {
+    height: 56px;
+    padding: var(--esp-3) var(--esp-4);
+    vertical-align: middle;
+  }
+
+  .tabela td[data-rotulo] {
+    display: table-cell;
+  }
+
+  .tabela td[data-rotulo]::before {
+    content: none;
+  }
+
+  .tabela__acoes {
+    margin: 0;
+    text-align: right;
+  }
+}

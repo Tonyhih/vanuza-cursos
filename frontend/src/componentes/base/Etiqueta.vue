@@ -64,6 +64,11 @@ const definicao = computed(() => ESTADOS[props.estado]);
   white-space: nowrap;
 }
 
+/* Numa célula estreita o ícone não encolhe até desaparecer. */
+.etiqueta svg {
+  flex-shrink: 0;
+}
+
 .etiqueta--aviso {
   background: var(--aviso-fundo);
   color: var(--aviso);

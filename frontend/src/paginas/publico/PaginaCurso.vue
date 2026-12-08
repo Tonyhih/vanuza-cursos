@@ -15,6 +15,7 @@ import PartilhaCurso from '../../componentes/cursos/PartilhaCurso.vue';
 import ProgramaCurso from '../../componentes/cursos/ProgramaCurso.vue';
 import { obterCurso } from '../../api/publico.js';
 import { useArranqueFrio } from '../../composables/useArranqueFrio.js';
+import { useInscricaoCurso } from '../../composables/useInscricaoCurso.js';
 import { useTitulo } from '../../composables/useTitulo.js';
 import { useCatalogo } from '../../stores/catalogo.js';
 import { useConfiguracoes } from '../../stores/configuracoes.js';
@@ -74,6 +75,13 @@ const video = computed(() => {
   }
   return null;
 });
+
+const {
+  estado: estadoInscricao,
+  aInscrever,
+  erro: erroInscricao,
+  inscrever,
+} = useInscricaoCurso(curso);
 
 useTitulo(
   () => (estado.value === 'nao-existe' ? 'Curso não encontrado' : curso.value?.titulo),
@@ -244,14 +252,27 @@ watch(slug, carregar, { immediate: true });
 
       <aside class="curso__lateral" aria-label="Inscrição">
         <div class="curso__compra">
-          <CartaoCompra :curso="curso" />
+          <CartaoCompra
+            :curso="curso"
+            :estado="estadoInscricao"
+            :a-inscrever="aInscrever"
+            :erro="erroInscricao"
+            @inscrever="inscrever"
+          />
         </div>
       </aside>
     </div>
 
     <!-- Telemóvel: preço e botão sempre à mão. -->
     <div class="curso__barra">
-      <CartaoCompra :curso="curso" compacto />
+      <CartaoCompra
+        :curso="curso"
+        :estado="estadoInscricao"
+        :a-inscrever="aInscrever"
+        :erro="erroInscricao"
+        compacto
+        @inscrever="inscrever"
+      />
     </div>
   </article>
 </template>
