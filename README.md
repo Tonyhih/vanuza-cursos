@@ -61,6 +61,8 @@ cd e2e && npm ci && npx playwright install chromium && npm test
 
 O GitHub Actions (`.github/workflows/ci.yml`) corre formatação, lint, testes, build, testes ponta a ponta e auditoria de dependências em cada *push* e *pull request*.
 
+A auditoria de acessibilidade, segurança, código e desempenho feita antes do lançamento está em [`AUDITORIA_F13.md`](AUDITORIA_F13.md).
+
 ## Scripts de manutenção (API)
 
 Correm no computador da equipa, em `backend/`, contra a base de `MONGODB_URI` do `.env`.

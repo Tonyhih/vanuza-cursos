@@ -461,7 +461,7 @@ Ver 6.6. Cabeçalho simplificado (seta "Voltar ao curso", título do curso, prog
 - Educado e caloroso, nunca servil nem com exclamações a mais.
 - **[DECISÃO DS5]** Tratamento por **"você"** (formal e caloroso, coerente com uma marca de etiqueta e com o uso em Angola). Os exemplos do PRD escritos com "tu" passam a "você" na implementação.
 - Botões começam por verbo. Títulos de erro dizem o que aconteceu; o texto diz o que fazer.
-- Números de telefone com espaços: `+244 974 085 000`.
+- Números de telefone com espaços: `+244 923 456 789`.
 
 ---
 

@@ -9,6 +9,7 @@ Testes Playwright das jornadas críticas (T13.1 do `IMPLEMENTATION_PLAN.md`), em
 | `testes/workshop.spec.js` | J6: sessão para crianças, entrar, participante e idade, pedido com a mensagem do WhatsApp |
 | `testes/certificado.spec.js` | J7: descarregar o PDF do certificado e verificá-lo na página pública |
 | `testes/resiliencia.spec.js` | Landing com a API em baixo (catalogo.json) e sessão terminada noutro dispositivo |
+| `testes/acessibilidade.spec.js` | T13.2: axe (WCAG 2.2 AA) em todas as páginas públicas, do aluno e da administração; só com o teclado; 320 px de largura (zoom a 400 %) |
 
 ## Correr
 

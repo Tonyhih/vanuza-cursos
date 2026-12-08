@@ -207,7 +207,13 @@ onMounted(carregar);
     <p v-if="comPesquisa" class="texto-secundario pedidos__resultado" role="status">
       Resultados para "{{ pesquisaAtiva }}", em todos os estados.
     </p>
-    <Separadores v-else v-model="filtro" :separadores="FILTROS" rotulo="Filtrar por estado" />
+    <Separadores
+      v-else
+      v-model="filtro"
+      :separadores="FILTROS"
+      rotulo="Filtrar por estado"
+      painel="painel-lista"
+    />
 
     <div
       id="painel-lista"
