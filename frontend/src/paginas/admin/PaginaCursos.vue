@@ -57,7 +57,12 @@ const textoVazio = computed(() =>
       </Botao>
     </div>
 
-    <Separadores v-model="filtro" :separadores="FILTROS" rotulo="Filtrar por estado" />
+    <Separadores
+      v-model="filtro"
+      :separadores="FILTROS"
+      rotulo="Filtrar por estado"
+      painel="painel-lista"
+    />
 
     <div
       id="painel-lista"

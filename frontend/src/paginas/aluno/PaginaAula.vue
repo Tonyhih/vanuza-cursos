@@ -383,9 +383,18 @@ function fecharPainel() {
 }
 
 @media (max-width: 599px) {
-  .aula__voltar span,
   .aula__barra {
     display: none;
+  }
+
+  /* No telemóvel só a seta se vê; o texto fica para os leitores de ecrã. */
+  .aula__voltar span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

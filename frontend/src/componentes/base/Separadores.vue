@@ -1,6 +1,7 @@
 <script setup>
 // Separadores (DESIGN.md 6.8): sublinhado ouro-700 de 2 px no ativo. Padrão ARIA "tabs":
-// setas mudam de separador; o painel correspondente usa id `painel-<chave>`.
+// setas mudam de separador; o painel correspondente usa id `painel-<chave>`, ou, num filtro
+// sobre uma só lista, o id dado em `painel`.
 import { nextTick, ref } from 'vue';
 
 const ativo = defineModel({ type: String, required: true });
@@ -9,6 +10,8 @@ defineProps({
   /** [{ chave, texto, contador? }]; contador > 0 mostra um ponto de erro com o número. */
   separadores: { type: Array, required: true },
   rotulo: { type: String, required: true },
+  /** Id do painel único que todos os separadores controlam (filtros de uma lista). */
+  painel: { type: String, default: null },
 });
 
 const botoes = ref([]);
@@ -33,7 +36,7 @@ async function mover(indice, separadores) {
       class="separadores__botao"
       :class="{ 'separadores__botao--ativo': ativo === separador.chave }"
       :aria-selected="ativo === separador.chave ? 'true' : 'false'"
-      :aria-controls="`painel-${separador.chave}`"
+      :aria-controls="painel ?? `painel-${separador.chave}`"
       :tabindex="ativo === separador.chave ? 0 : -1"
       @click="ativo = separador.chave"
       @keydown.right.prevent="mover(indice + 1, separadores)"

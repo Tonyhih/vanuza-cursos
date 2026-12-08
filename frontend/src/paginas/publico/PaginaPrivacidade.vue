@@ -58,10 +58,11 @@ const configuracoes = useConfiguracoes();
     </p>
 
     <h2>Contacto</h2>
-    <p>
+    <p v-if="configuracoes.contactos.email">
       E-mail:
       <a :href="`mailto:${configuracoes.contactos.email}`">{{ configuracoes.contactos.email }}</a>
     </p>
+    <p v-else>Use os contactos indicados no fundo da página.</p>
   </article>
 </template>
 
