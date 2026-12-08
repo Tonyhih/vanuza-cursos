@@ -1,6 +1,6 @@
 <script setup>
 // Ficha do aluno (T8.6): dados e estado da conta, cursos com progresso (dar e retirar acesso),
-// e pedidos recentes. Desativar termina todas as sessões; reativar mantém tudo.
+// certificados e pedidos recentes. Desativar termina todas as sessões; reativar mantém tudo.
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { ArrowLeft, BookOpen, Mail, Phone, SearchX } from 'lucide-vue-next';
@@ -307,6 +307,33 @@ const aulasTexto = (inscricao) =>
             {{ erroConceder }}
           </p>
         </form>
+      </section>
+
+      <section class="ficha__seccao" aria-labelledby="titulo-certificados">
+        <h2 id="titulo-certificados" class="ficha__titulo-seccao">Certificados</h2>
+        <p v-if="!aluno.certificados?.length" class="texto-secundario">
+          Ainda não concluiu nenhum curso.
+        </p>
+        <ul v-else class="ficha__pedidos">
+          <li
+            v-for="certificado in aluno.certificados"
+            :key="certificado.codigo"
+            class="pedido-linha"
+          >
+            <RouterLink
+              :to="{ name: 'admin-certificados', query: { q: certificado.codigo } }"
+              class="pedido-linha__referencia"
+            >
+              {{ certificado.codigo }}
+            </RouterLink>
+            <span class="pedido-linha__item">{{ certificado.tituloCurso }}</span>
+            <span class="texto-pequeno texto-secundario">
+              {{ formatarData(certificado.concluidoEm) }}
+            </span>
+            <Etiqueta v-if="certificado.revogado" estado="rejeitado" texto="Revogado" />
+            <Etiqueta v-else estado="confirmado" texto="Válido" />
+          </li>
+        </ul>
       </section>
 
       <section class="ficha__seccao" aria-labelledby="titulo-pedidos">
