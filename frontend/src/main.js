@@ -1,0 +1,19 @@
+import { createApp } from 'vue';
+import { createPinia } from 'pinia';
+
+// Fontes servidas pelo próprio site: só o subconjunto latino e os pesos do DESIGN.md 3.1.
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/cormorant-garamond/latin-700.css';
+import '@fontsource/poppins/latin-400.css';
+import '@fontsource/poppins/latin-500.css';
+import '@fontsource/poppins/latin-600.css';
+import '@fontsource/poppins/latin-700.css';
+import './estilos/principal.css';
+
+import App from './App.vue';
+import { criarRouter } from './router/index.js';
+
+const app = createApp(App);
+app.use(createPinia());
+app.use(criarRouter());
+app.mount('#app');

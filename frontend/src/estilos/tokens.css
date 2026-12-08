@@ -1,0 +1,110 @@
+/*
+ * Tokens do DESIGN.md (secções 2, 3 e 4). Fonte única de cores, tipos, espaços, raios e sombras.
+ * Não usar valores fora destes tokens (AGENTS.md 4).
+ */
+:root {
+  /* Cor: base (DESIGN 2.1) */
+  --creme-50: #fbf8f2;
+  --creme-100: #f4ecdf;
+  --creme-200: #e6d9c3;
+  --branco: #ffffff;
+  --ouro-300: #e2c27e;
+  --ouro-500: #b8892e; /* só decorativo */
+  --ouro-600: #9a6f1c; /* texto grande e ícones */
+  --ouro-700: #7e5a12; /* botões, links, foco */
+  --ouro-900: #5a400c;
+  --tinta-900: #1f1a14;
+  --tinta-700: #4a4237;
+  --tinta-500: #6e6457;
+  --tinta-400: #8f8577;
+  --cafe-900: #2a2118;
+  --bordo-700: #7a1f2b;
+
+  /* Cor: estados (DESIGN 2.2) */
+  --sucesso: #2e6a3a;
+  --sucesso-fundo: #e8f1e9;
+  --aviso: #8a5600;
+  --aviso-fundo: #fbf0da;
+  --erro: #a32a2a;
+  --erro-fundo: #f8e6e4;
+  --whatsapp: #17793f;
+
+  /* Gradientes decorativos */
+  --gradiente-ouro: linear-gradient(135deg, var(--ouro-300), var(--ouro-500));
+  --gradiente-botao: linear-gradient(180deg, var(--ouro-600), var(--ouro-700));
+
+  /* Tipografia (DESIGN 3) */
+  --fonte-titulos: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --fonte-texto: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --tamanho-display: 2.5rem; /* 40 px */
+  --tamanho-h1: 2rem; /* 32 px */
+  --tamanho-h2: 1.5rem; /* 24 px */
+  --tamanho-h3: 1.125rem; /* 18 px */
+  --tamanho-corpo-lg: 1.0625rem; /* 17 px */
+  --tamanho-corpo: 1rem; /* 16 px */
+  --tamanho-pequeno: 0.875rem; /* 14 px */
+  --tamanho-etiqueta: 0.75rem; /* 12 px */
+  --tamanho-preco: 1.5rem; /* 24 px */
+
+  /* Espaçamento, base 4 px (DESIGN 4.1) */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-6: 1.5rem;
+  --esp-8: 2rem;
+  --esp-12: 3rem;
+  --esp-16: 4rem;
+  --esp-24: 6rem;
+
+  --margem-lateral: var(--esp-4);
+  --espaco-secao: var(--esp-12);
+  --largura-contentor: 75rem; /* 1200 px */
+  --largura-leitura: 42.5rem; /* 680 px */
+
+  /* Forma e profundidade (DESIGN 4.3) */
+  --raio-s: 8px;
+  --raio-m: 14px;
+  --raio-l: 20px;
+  --raio-pilula: 999px;
+  --sombra-1: 0 1px 2px rgb(74 52 20 / 6%);
+  --sombra-2: 0 8px 16px rgb(74 52 20 / 10%);
+  --filete: 1px solid var(--creme-200);
+  --filete-ouro: 1px solid var(--ouro-500);
+
+  /* Movimento (DESIGN 9) */
+  --duracao-rapida: 150ms;
+  --duracao-media: 200ms;
+  --duracao-lenta: 300ms;
+  --curva-saida: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --curva-entrada: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Alvos de toque (DESIGN 10) */
+  --alvo-minimo: 44px;
+  --altura-controlo: 48px;
+}
+
+/* Tablet (DESIGN 4.2) */
+@media (min-width: 600px) {
+  :root {
+    --margem-lateral: var(--esp-6);
+    --espaco-secao: var(--esp-16);
+  }
+}
+
+/* Desktop (DESIGN 3.2 e 4.2) */
+@media (min-width: 900px) {
+  :root {
+    --tamanho-display: 4rem; /* 64 px */
+    --tamanho-h1: 2.75rem; /* 44 px */
+    --tamanho-h2: 2rem; /* 32 px */
+    --tamanho-h3: 1.25rem; /* 20 px */
+    --tamanho-corpo-lg: 1.125rem; /* 18 px */
+    --tamanho-etiqueta: 0.8125rem; /* 13 px */
+    --tamanho-preco: 1.75rem; /* 28 px */
+    --margem-lateral: var(--esp-8);
+    --espaco-secao: var(--esp-24);
+    --altura-controlo: 44px;
+  }
+}

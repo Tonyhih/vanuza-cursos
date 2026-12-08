@@ -1,0 +1,54 @@
+/* Utilitários de layout partilhados. */
+.contentor {
+  width: 100%;
+  max-width: var(--largura-contentor);
+  margin-inline: auto;
+  padding-inline: var(--margem-lateral);
+}
+
+.secao {
+  padding-block: var(--espaco-secao);
+}
+
+.largura-leitura {
+  max-width: var(--largura-leitura);
+}
+
+/* Só para leitores de ecrã */
+.so-leitor-ecra {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* "Saltar para o conteúdo" (DESIGN 10) */
+.saltar-conteudo {
+  position: absolute;
+  top: var(--esp-2);
+  left: var(--esp-2);
+  z-index: 100;
+  padding: var(--esp-2) var(--esp-4);
+  background: var(--tinta-900);
+  color: var(--creme-50);
+  border-radius: var(--raio-s);
+  transform: translateY(-200%);
+  transition: transform var(--duracao-rapida) var(--curva-saida);
+}
+
+.saltar-conteudo:focus {
+  transform: translateY(0);
+}
+
+/* Filete dourado sob títulos de secção (DESIGN 4.3) */
+.filete-titulo {
+  width: 64px;
+  border: 0;
+  border-top: var(--filete-ouro);
+  margin: var(--esp-3) 0 0;
+}
