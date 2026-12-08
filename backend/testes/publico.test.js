@@ -158,7 +158,7 @@ describe('GET /api/publico/cursos', () => {
 });
 
 describe('GET /api/publico/catalogo', () => {
-  test('cursos, workshops (vazio até à F9), configurações públicas e data', async () => {
+  test('cursos, workshops (sem nenhum publicado), configurações públicas e data', async () => {
     await novoCurso();
     const resposta = await request(app).get('/api/publico/catalogo');
     assert.equal(resposta.status, 200);

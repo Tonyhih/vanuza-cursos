@@ -234,7 +234,7 @@ Corpo: `{ "aulaId": "…" }` → `204`. Chamado ao abrir uma aula (RF-33). Aula 
 
 ### Pedidos e inscrições em workshops
 
-`PedidoAluno` (projeção): `{ referencia, tipo, descricaoItem, valorKz, estado, motivo?, canceladoPor?, curso?: { slug, titulo }, workshop?: { slug, titulo, data, local }, sessao?: { id, publico, inicio, fim }, participante?: { nome, idade }, criadoEm, decididoEm? }`. **Sem** `notaInterna`, `decididoPor`, `formaPagamento`.
+`PedidoAluno` (projeção): `{ referencia, tipo, descricaoItem, valorKz, estado, motivo?, canceladoPor?, curso?: { slug, titulo }, workshop?: { slug, titulo, data, estado, local: { nome, endereco, cidade, mapaUrl } }, sessao?: { id, publico, inicio, fim }, participante?: { nome, idade }, criadoEm, decididoEm? }`. `workshop` e `sessao` trazem os dados atuais (`null` se já não existirem; a `descricaoItem` guarda o histórico). **Sem** `notaInterna`, `decididoPor`, `formaPagamento`.
 
 #### `POST /api/eu/pedidos`
 Corpo (curso):
@@ -246,7 +246,7 @@ Corpo (workshop):
 { "tipo": "workshop", "workshopId": "6660…", "sessaoId": "6660…", "participante": { "nome": "Ana Domingos", "idade": 11 } }
 ```
 - Curso: tem de estar publicado; sem inscrição ativa (409 `JA_TEM_ACESSO`); sem pedido pendente (409 `PEDIDO_PENDENTE_EXISTE`, com `detalhes: [{ "referencia": "…" }]`).
-- Workshop: publicado e sessão aberta (409 `INSCRICOES_FECHADAS`); `vagasDisponiveis > 0` (409 `SESSAO_ESGOTADA`); idade dentro da faixa, se existir (422 `REGRA_NEGOCIO`); sem pedido pendente ou confirmado igual (mesma sessão e nome) (409 `PEDIDO_PENDENTE_EXISTE`).
+- Workshop: rascunho, inexistente ou sessão de outro workshop → 404; publicado e sessão aberta (409 `INSCRICOES_FECHADAS`); `vagasDisponiveis > 0` (409 `SESSAO_ESGOTADA`); idade obrigatória e dentro da faixa, se existir (422 `REGRA_NEGOCIO`, `detalhes` em `participante.idade`); sem pedido pendente ou confirmado igual (mesma conta, sessão e nome, sem distinguir maiúsculas, acentos nem espaços) (409 `PEDIDO_PENDENTE_EXISTE`, com a `referencia`). Prefixo da referência `WSH`; `descricaoItem` = "Workshop Etiqueta — Adultos, 28/11/2026 14h00".
 - O preço e a descrição são lidos no servidor; o cliente nunca envia valores.
 - `201` → `{ "dados": PedidoAluno }`
 - **Duplo toque**: o segundo pedido recebe 409 com a referência do primeiro; o front-end mostra o pedido existente (comportamento idempotente na prática).
@@ -312,6 +312,22 @@ Corpo: `{ "url": "https://youtu.be/dQw4w9WgXcQ" }`
 ### Workshops
 `WorkshopAdmin` = documento completo com `versao` e `sessoes[].vagasOcupadas`.
 
+Corpo de criação e edição:
+```json
+{
+  "slug": "workshop-etiqueta", "titulo": "Workshop Etiqueta", "resumo": "…", "descricao": "…",
+  "temas": [ { "titulo": "Etiqueta Social", "pontos": ["…"] } ],
+  "data": "2026-11-28",
+  "local": { "nome": "Hotel …", "endereco": "…", "cidade": "Luanda", "mapaUrl": "https://…" },
+  "imagemUrl": "https://…",
+  "sessoes": [ { "id": "…", "publico": "Crianças", "idadeMin": 6, "idadeMax": 12, "inicio": "2026-11-28T09:00:00+01:00", "fim": "2026-11-28T12:00:00+01:00", "precoKz": 15000, "vagas": 20 } ],
+  "versao": 3
+}
+```
+- `data`: o dia em Luanda (`AAAA-MM-DD`) ou o instante devolvido pela API; guarda-se 00:00 de Luanda. `inicio`/`fim`: ISO 8601 com fuso, no mesmo dia de `data`, `inicio < fim`. `idadeMin`/`idadeMax`: os dois ou nenhum. Até 6 sessões. Sem `id`, a sessão é nova; um `id` de outra sessão → 400.
+- A edição corre numa transação: uma confirmação ao mesmo tempo nunca perde a vaga ocupada.
+- Um workshop `cancelado` já não se edita nem muda de estado (409 `ESTADO_INVALIDO`).
+
 | Método e rota | Função | Respostas |
 |---------------|--------|-----------|
 | `GET /api/admin/workshops?estado=…` | Todos, por `data` desc | 200 lista |
@@ -319,8 +335,8 @@ Corpo: `{ "url": "https://youtu.be/dQw4w9WgXcQ" }`
 | `GET /api/admin/workshops/:id` | Detalhe | 200 |
 | `PUT /api/admin/workshops/:id` | Substituir dados e sessões (com `versao`). Sessões existentes mantêm o `id`. `vagasOcupadas` nunca vem do cliente. | 200; 409 `VERSAO_DESATUALIZADA`; 409 `TEM_DEPENDENCIAS` (remover sessão com inscritos); 422 (`vagas` < `vagasOcupadas`) |
 | `PATCH /api/admin/workshops/:id/estado` | `{ "estado": "publicado" \| "rascunho" \| "encerrado", "versao" }` | 200; 422 se faltar algo para publicar; 409 `TEM_DEPENDENCIAS` para voltar a rascunho com pedidos |
-| `POST /api/admin/workshops/:id/cancelar` | `{ "motivo": "…" }`. Cancela o workshop e todos os pedidos pendentes e confirmados (`canceladoPor: "sistema"`), liberta as vagas. | 200 `{ "dados": { "workshop": WorkshopAdmin, "pedidosCancelados": 23 } }` |
-| `GET /api/admin/workshops/:id/inscritos?sessaoId=…&estado=…` | Lista para impressão | 200 `{ "dados": [ { "referencia", "estado", "participante", "sessao": { "publico", "inicio" }, "responsavel": { "nome", "telefone", "email" } } ] }` (ordem: sessão, nome) |
+| `POST /api/admin/workshops/:id/cancelar` | `{ "motivo": "…" }` (3–300). Numa transação, cancela o workshop e todos os pedidos pendentes e confirmados (`canceladoPor: "sistema"`, `motivo: "Workshop cancelado: …"`, visível ao aluno), liberta as vagas. Já cancelado → 409 `ESTADO_INVALIDO`. | 200 `{ "dados": { "workshop": WorkshopAdmin, "pedidosCancelados": 23 } }` |
+| `GET /api/admin/workshops/:id/inscritos?sessaoId=…&estado=…` | Lista para impressão. Sem `estado`: pendentes e confirmados. `sessaoId` de outro workshop → 404. | 200 `{ "dados": [ { "referencia", "estado", "participante", "sessao": { "publico", "inicio" }, "responsavel": { "nome", "telefone", "email" } } ] }` (ordem: sessão, nome) |
 | `DELETE /api/admin/workshops/:id` | Só sem pedidos | 204; 409 `TEM_DEPENDENCIAS` |
 
 ### Pedidos
@@ -330,7 +346,7 @@ Corpo: `{ "url": "https://youtu.be/dQw4w9WgXcQ" }`
 |---------------|--------|-----------|
 | `GET /api/admin/pedidos?estado=…&tipo=…&q=…&pagina=…` | Lista. `q` = referência exata (sem distinguir maiúsculas) **ou** parte do nome (sem distinguir acentos), e-mail ou telefone do aluno. Ordem: `pendente` por `criadoEm` asc (mais antigos primeiro); restantes por `criadoEm` desc; sem filtro de estado, os pendentes vêm primeiro. | 200 paginado |
 | `GET /api/admin/pedidos/:referencia` | Detalhe | 200 `PedidoAdmin` |
-| `POST /api/admin/pedidos/:referencia/confirmar` | `{ "formaPagamento": "transferencia" \| "multicaixa_express" \| "numerario" \| "outro", "notaInterna"?: "…" }`. Transação do `DATABASE.md` 7. Envia o e-mail "pedido confirmado" depois de gravar. | 200 `PedidoAdmin`; 409 `ESTADO_INVALIDO`; 409 `SESSAO_ESGOTADA` |
+| `POST /api/admin/pedidos/:referencia/confirmar` | `{ "formaPagamento": "transferencia" \| "multicaixa_express" \| "numerario" \| "outro", "notaInterna"?: "…" }`. Transação do `DATABASE.md` 7. Envia o e-mail "pedido confirmado" depois de gravar. | 200 `PedidoAdmin`; 409 `ESTADO_INVALIDO`; 409 `SESSAO_ESGOTADA` (o pedido continua pendente); 409 `INSCRICOES_FECHADAS` (sessão removida ou workshop cancelado) |
 | `POST /api/admin/pedidos/:referencia/rejeitar` | `{ "motivo": "…" }` (obrigatório, 3–300) | 200; 409 `ESTADO_INVALIDO` |
 | `POST /api/admin/pedidos/:referencia/cancelar` | `{ "motivo"?: "…" }`. Pendentes (qualquer tipo) ou workshops confirmados (liberta a vaga). Cursos confirmados → 409 (usar "retirar acesso"). | 200; 409 `ESTADO_INVALIDO` |
 | `PATCH /api/admin/pedidos/:referencia/nota` | `{ "notaInterna": "…" }` (até 500; vazia apaga a nota) | 200 |
@@ -372,7 +388,7 @@ Todas as chamadas externas saem **só da API** (exceto o iframe do YouTube e os 
 | Item | Valor |
 |------|-------|
 | Pedido | `POST https://api.brevo.com/v3/smtp/email`, cabeçalho `api-key: <BREVO_API_KEY>` |
-| Usos | (1) link de redefinição de palavra-passe; (2) "O seu pedido foi confirmado" (curso: link para "Os meus cursos"; workshop: data, hora, local, participante) |
+| Usos | (1) link de redefinição de palavra-passe; (2) "O seu pedido foi confirmado" (curso: link para "Os meus cursos"; workshop: data, hora, local, participante e link para "Os meus workshops") |
 | Tempo limite | 10 s |
 | Novas tentativas | Nenhuma automática (evita e-mails duplicados). A recuperação pode ser repetida pelo utilizador; a confirmação aparece sempre na plataforma. |
 | Falha | Registada (`email_falhou`, tipo, idPedido, sem o endereço completo). Nunca reverte a operação principal. |

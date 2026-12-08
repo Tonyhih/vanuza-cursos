@@ -30,6 +30,10 @@ import {
   criarRotasPedidosAluno,
 } from './modulos/pedidos/rotas.js';
 import { cachePublica, semCache } from './middleware/cache.js';
+import {
+  criarRotasWorkshopsAdmin,
+  criarRotasWorkshopsPublicas,
+} from './modulos/workshops/rotas.js';
 
 /**
  * Cria a aplicação Express sem a pôr a escutar (usado pelo servidor e pelos testes).
@@ -89,6 +93,7 @@ export function criarApp(
   publico.use(cachePublica);
   publico.use('/catalogo', criarRotasCatalogo());
   publico.use('/cursos', criarRotasCursosPublicas());
+  publico.use('/workshops', criarRotasWorkshopsPublicas());
   publico.use('/configuracoes', criarRotasConfiguracoesPublicas());
   app.use('/api/publico', publico);
 
@@ -97,6 +102,7 @@ export function criarApp(
   admin.use(semCache, autenticacao, exigirAdmin);
   admin.use('/configuracoes', criarRotasConfiguracoesAdmin());
   admin.use('/cursos', criarRotasCursosAdmin());
+  admin.use('/workshops', criarRotasWorkshopsAdmin());
   admin.use('/youtube', criarRotasYoutube(servicoYoutube));
   admin.use('/pedidos', criarRotasPedidosAdmin({ servicoEmail, config }));
   admin.use('/alunos', criarRotasAlunosAdmin());

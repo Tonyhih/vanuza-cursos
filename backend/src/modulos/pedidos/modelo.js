@@ -77,15 +77,22 @@ esquema.index(
   { alunoId: 1, cursoId: 1 },
   { unique: true, partialFilterExpression: { estado: 'pendente', tipo: 'curso' } },
 );
+// Q13: inscritos de uma sessão de workshop (migração 005).
+esquema.index({ sessaoId: 1, estado: 1 });
 
 export const Pedido = mongoose.model('Pedido', esquema);
 
 /**
  * PedidoAluno (API.md 6): sem notaInterna, decididoPor nem formaPagamento.
+ * Workshops: o workshop e a sessão vêm com os dados atuais (null se já não existirem).
  * @param {Record<string, any>} pedido objeto lean
- * @param {{ curso?: { slug: string, titulo: string } | null }} [relacionados]
+ * @param {{
+ *   curso?: { slug: string, titulo: string } | null,
+ *   workshop?: Record<string, any> | null,
+ *   sessao?: Record<string, any> | null,
+ * }} [relacionados]
  */
-export function pedidoAluno(pedido, { curso = null } = {}) {
+export function pedidoAluno(pedido, { curso = null, workshop = null, sessao = null } = {}) {
   return {
     referencia: pedido.referencia,
     tipo: pedido.tipo,
@@ -95,6 +102,16 @@ export function pedidoAluno(pedido, { curso = null } = {}) {
     motivo: pedido.motivo ?? null,
     canceladoPor: pedido.canceladoPor ?? null,
     ...(pedido.tipo === 'curso' ? { curso } : {}),
+    ...(pedido.tipo === 'workshop'
+      ? {
+          workshop,
+          sessao,
+          participante: {
+            nome: pedido.participante?.nome ?? null,
+            idade: pedido.participante?.idade ?? null,
+          },
+        }
+      : {}),
     criadoEm: pedido.criadoEm,
     decididoEm: pedido.decididoEm ?? null,
   };
@@ -103,12 +120,18 @@ export function pedidoAluno(pedido, { curso = null } = {}) {
 /**
  * PedidoAdmin (API.md 7) = PedidoAluno + dados internos.
  * @param {Record<string, any>} pedido objeto lean
- * @param {{ curso?: object | null, aluno?: Record<string, any> | null, decisor?: Record<string, any> | null }} [relacionados]
+ * @param {{
+ *   curso?: object | null,
+ *   workshop?: object | null,
+ *   sessao?: object | null,
+ *   aluno?: Record<string, any> | null,
+ *   decisor?: Record<string, any> | null,
+ * }} [relacionados]
  */
-export function pedidoAdmin(pedido, { curso = null, aluno = null, decisor = null } = {}) {
+export function pedidoAdmin(pedido, { aluno = null, decisor = null, ...relacionados } = {}) {
   return {
     id: String(pedido._id),
-    ...pedidoAluno(pedido, { curso }),
+    ...pedidoAluno(pedido, relacionados),
     aluno: aluno
       ? { id: String(aluno._id), nome: aluno.nome, email: aluno.email, telefone: aluno.telefone }
       : null,

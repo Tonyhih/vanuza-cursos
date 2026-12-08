@@ -66,3 +66,53 @@ Bons estudos!`;
   );
   return { assunto, html, texto };
 }
+
+/**
+ * Inscrição num workshop confirmada (API.md 8.1): sessão, data e hora (na descrição), local e
+ * participante.
+ * @param {{
+ *   nome: string,
+ *   descricaoItem: string,
+ *   referencia: string,
+ *   participante: string,
+ *   local: { nome: string, endereco?: string | null, cidade: string, mapaUrl?: string | null } | null,
+ *   link: string,
+ * }} dados
+ */
+export function emailInscricaoConfirmada({
+  nome,
+  descricaoItem,
+  referencia,
+  participante,
+  local,
+  link,
+}) {
+  const assunto = `Inscrição confirmada: ${descricaoItem}`;
+  const morada = local ? [local.nome, local.endereco, local.cidade].filter(Boolean).join(', ') : '';
+  const texto = `Olá, ${nome}.
+
+Confirmámos o pagamento do pedido ${referencia}. A inscrição está garantida:
+
+${descricaoItem}
+Participante: ${participante}${morada ? `\nLocal: ${morada}` : ''}${local?.mapaUrl ? `\nMapa: ${local.mapaUrl}` : ''}
+
+Pode ver as suas inscrições em:
+${link}
+
+Até breve!`;
+
+  const linha = (rotulo, valor) =>
+    `<p style="margin:0 0 8px;line-height:1.6"><strong>${rotulo}:</strong> ${valor}</p>`;
+  const html = envolver(
+    'Inscrição confirmada',
+    `<p style="margin:0 0 16px;line-height:1.6">Olá, ${escapar(nome)}.</p>
+<p style="margin:0 0 16px;line-height:1.6">Confirmámos o pagamento do pedido <strong>${escapar(referencia)}</strong>. A inscrição está garantida.</p>
+${linha('Sessão', escapar(descricaoItem))}
+${linha('Participante', escapar(participante))}
+${morada ? linha('Local', escapar(morada)) : ''}
+${local?.mapaUrl ? `<p style="margin:0 0 8px"><a href="${escapar(local.mapaUrl)}">Ver no mapa</a></p>` : ''}
+<p style="margin:16px 0 24px"><a href="${escapar(link)}" style="display:inline-block;background:#8A6A1F;color:#FFFFFF;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:bold">Ver as minhas inscrições</a></p>
+<p style="margin:0;font-size:13px;line-height:1.6;color:#6B6157">Até breve!</p>`,
+  );
+  return { assunto, html, texto };
+}
