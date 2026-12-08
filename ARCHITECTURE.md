@@ -191,9 +191,12 @@ Se a API não responder na build (arranque a frio), o script tenta durante até 
 
 ### 4.5 PWA
 - `vite-plugin-pwa` em modo `generateSW`, registo com aviso de nova versão (DESIGN e PRD RF-60).
-- Pré-cache: casca da aplicação (HTML, JS, CSS, fontes, ícones, página offline).
-- Navegação: *network-first* para HTML, com recurso à casca e à página offline.
-- Pedidos à API e ao YouTube: nunca em cache (`NetworkOnly`).
+- Pré-cache: casca da aplicação (HTML, JS, CSS, fontes e ícones). O código só da administração fica de fora (o plugin `separarAdmin` de `frontend/scripts/pwa.js` descobre-o no grafo de módulos da build) e só se guarda depois de a administradora o usar (`CacheFirst`).
+- Navegação: qualquer endereço abre a casca guardada (`navigateFallback`), com ou sem internet. Sem internet, a aplicação mostra a faixa offline (DESIGN 6.7) e cada página mostra os dados já guardados (catálogo, configurações) ou o seu estado de erro com "Tentar de novo". Isto cumpre o PRD RF-58 sem uma página offline separada. A atualização chega pelo aviso de nova versão.
+- `catalogo.json`: *network-first*, com a cópia guardada sem internet.
+- Pedidos à API e ao YouTube: sem regra no *service worker*, por isso vão sempre à rede e nunca ficam em cache.
+- Convite para instalar: a partir da 2.ª visita, com o evento `beforeinstallprompt` (Android) ou instruções para o Safari (iOS); pode dispensar-se (`src/pwa/instalacao.js`).
+- Nova versão: `registerType: 'prompt'`. A faixa "Nova versão disponível" com "Atualizar" ativa-a e recarrega; procura-se uma versão nova de hora a hora (`src/pwa/atualizacao.js`).
 - Manifesto: nome "Vanuza Cursos", `theme_color` e `background_color` `#FBF8F2`, ícones 192/512 e *maskable*, `start_url` e `scope` iguais à `base`.
 
 ### 4.6 YouTube
@@ -207,7 +210,7 @@ Se a API não responder na build (arranque a frio), o script tenta durante até 
 - Links das redes sociais e partilha (`facebook.com/sharer`, `wa.me/?text=`, copiar link) sem SDKs de terceiros (nada de *pixels* nem *scripts* do Facebook).
 
 ### 4.8 Segurança no front-end
-- Política de segurança de conteúdo (CSP) por `<meta http-equiv>` (o GitHub Pages não permite cabeçalhos): só scripts do próprio site; `frame-src` para `youtube-nocookie.com`; `connect-src` para a API; `img-src` para o site, `i.ytimg.com` e `https:` (capas por URL).
+- Política de segurança de conteúdo (CSP) por `<meta http-equiv>` (o GitHub Pages não permite cabeçalhos), acrescentada só na build (`cspNaBuild` em `frontend/scripts/pwa.js`): só scripts e estilos do próprio site (sem `'unsafe-inline'`); `frame-src` para `youtube-nocookie.com`; `connect-src` para a API (a origem de `VITE_API_URL`); `img-src` para o site, `data:` e `https:` (miniaturas e capas por URL); `object-src 'none'`, `base-uri` e `form-action` limitados ao site. `frame-ancestors` não funciona em `<meta>`.
 - Proibido `v-html` com conteúdo vindo da API ou do utilizador. Textos longos (descrições) são texto simples com quebras de linha; se no futuro for preciso formatação, usa-se Markdown limitado e sanitizado.
 - As guardas de rota servem só para a experiência de utilização; a segurança está na API.
 

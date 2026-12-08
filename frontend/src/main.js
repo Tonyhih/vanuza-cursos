@@ -16,6 +16,8 @@ import { tratarSessaoExpirada } from './router/guardas.js';
 import { definirTratadorSessaoExpirada } from './api/cliente.js';
 import { useSessao } from './stores/sessao.js';
 import { useConfiguracoes } from './stores/configuracoes.js';
+import { registarServiceWorker } from './pwa/atualizacao.js';
+import { iniciarInstalacao } from './pwa/instalacao.js';
 
 const app = createApp(App);
 app.use(createPinia());
@@ -28,4 +30,9 @@ definirTratadorSessaoExpirada(() => tratarSessaoExpirada(router, sessao));
 // Sem esperar: a página mostra logo a última versão conhecida.
 useConfiguracoes().carregar();
 
+// PWA: o convite para instalar escuta o browser desde o arranque; o service worker só existe na build.
+iniciarInstalacao();
+
 app.mount('#app');
+
+registarServiceWorker();

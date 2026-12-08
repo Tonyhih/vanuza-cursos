@@ -36,6 +36,8 @@ npm run dev
 
 Em desenvolvimento, a página `/_design` mostra as cores e a tipografia do sistema de design.
 
+A aplicação instalável (service worker, manifesto) e a política de segurança de conteúdo (CSP) só existem na build: para as experimentar, `npm run build && npm run preview` em `frontend/`.
+
 ## Testes e qualidade
 
 Em cada projeto (`backend/` e `frontend/`):
