@@ -27,25 +27,46 @@ const listaOrigens = z
     ),
   );
 
+/** Texto vazio conta como ausente (ex.: "BREVO_API_KEY=" no .env). */
+const opcional = (esquema) =>
+  z.preprocess((valor) => (valor === '' ? undefined : valor), esquema.optional());
+
 /**
- * Variáveis de ambiente usadas nesta fase do projeto.
- * Cada fase acrescenta as suas (ver .env.example e ARCHITECTURE.md 10.2).
+ * Variáveis de ambiente (ver .env.example e ARCHITECTURE.md 10.2).
  */
 const esquemaConfig = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
     VERSAO_APP: z.string().min(1).default(versaoPacote),
-    MONGODB_URI: z
-      .string()
-      .regex(/^mongodb(\+srv)?:\/\/\S+$/)
-      .optional(),
+    MONGODB_URI: opcional(z.string().regex(/^mongodb(\+srv)?:\/\/\S+$/)),
     CORS_ORIGENS: listaOrigens,
+    JWT_SECRET: opcional(z.string().min(32)),
+    JWT_VALIDADE: z
+      .string()
+      .regex(/^\d+[smhd]$/)
+      .default('7d'),
+    URL_SITE: z
+      .url({ protocol: /^https?$/ })
+      .default('http://localhost:5173')
+      .transform((url) => url.replace(/\/+$/, '')),
+    BREVO_API_KEY: opcional(z.string().min(10)),
+    EMAIL_REMETENTE: opcional(z.email()),
+    NOME_REMETENTE: z.string().min(1).default('Vanuza Cursos'),
   })
   .superRefine((config, contexto) => {
-    // Nos testes, a ligação é feita a uma base em memória criada pelo próprio teste.
-    if (config.NODE_ENV !== 'test' && !config.MONGODB_URI) {
-      contexto.addIssue({ code: 'custom', path: ['MONGODB_URI'], message: 'Obrigatória.' });
+    // Nos testes, a ligação e o segredo são dados pelo próprio teste.
+    if (config.NODE_ENV === 'test') return;
+    for (const nome of ['MONGODB_URI', 'JWT_SECRET']) {
+      if (!config[nome])
+        contexto.addIssue({ code: 'custom', path: [nome], message: 'Obrigatória.' });
+    }
+    if (config.BREVO_API_KEY && !config.EMAIL_REMETENTE) {
+      contexto.addIssue({
+        code: 'custom',
+        path: ['EMAIL_REMETENTE'],
+        message: 'Obrigatória com o Brevo.',
+      });
     }
   });
 

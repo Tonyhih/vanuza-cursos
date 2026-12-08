@@ -13,13 +13,31 @@ test('rejeita valores inválidos sem mostrar o valor', () => {
   );
 });
 
-test('MONGODB_URI é obrigatória fora dos testes', () => {
-  assert.throws(() => lerConfig({ NODE_ENV: 'production' }), /MONGODB_URI/);
-  const config = lerConfig({
-    NODE_ENV: 'production',
-    MONGODB_URI: 'mongodb+srv://utilizador:segredo@cluster0.exemplo.mongodb.net/base',
-  });
+const PRODUCAO = {
+  NODE_ENV: 'production',
+  MONGODB_URI: 'mongodb+srv://utilizador:segredo@cluster0.exemplo.mongodb.net/base',
+  JWT_SECRET: 'x'.repeat(32),
+};
+
+test('MONGODB_URI e JWT_SECRET são obrigatórias fora dos testes', () => {
+  assert.throws(() => lerConfig({ NODE_ENV: 'production' }), /MONGODB_URI, JWT_SECRET/);
+  assert.throws(() => lerConfig({ ...PRODUCAO, JWT_SECRET: 'curto' }), /JWT_SECRET/);
+  const config = lerConfig(PRODUCAO);
   assert.equal(config.NODE_ENV, 'production');
+  assert.equal(config.JWT_VALIDADE, '7d');
+});
+
+test('Brevo: chave vazia conta como ausente; com chave, o remetente é obrigatório', () => {
+  assert.equal(lerConfig({ ...PRODUCAO, BREVO_API_KEY: '' }).BREVO_API_KEY, undefined);
+  assert.throws(
+    () => lerConfig({ ...PRODUCAO, BREVO_API_KEY: 'xkeysib-segredo' }),
+    (erro) => /EMAIL_REMETENTE/.test(erro.message) && !/segredo/.test(erro.message),
+  );
+});
+
+test('URL_SITE perde a barra final', () => {
+  const config = lerConfig({ ...PRODUCAO, URL_SITE: 'https://tonyhih.github.io/vanuza-cursos/' });
+  assert.equal(config.URL_SITE, 'https://tonyhih.github.io/vanuza-cursos');
 });
 
 test('MONGODB_URI inválida não aparece na mensagem de erro', () => {

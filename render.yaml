@@ -22,3 +22,18 @@ services:
         sync: false
       - key: CORS_ORIGENS
         value: https://tonyhih.github.io
+      # Gerado pelo Render (aleatório); mudá-lo termina todas as sessões.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_VALIDADE
+        value: 7d
+      - key: URL_SITE
+        value: https://tonyhih.github.io/vanuza-cursos
+      # Brevo (T0.3): preencher no painel quando a conta existir. Sem chave, os e-mails
+      # não são enviados (só fica um aviso nos registos).
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_REMETENTE
+        sync: false
+      - key: NOME_REMETENTE
+        value: Vanuza Cursos
