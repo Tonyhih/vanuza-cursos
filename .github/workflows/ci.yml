@@ -60,3 +60,46 @@ jobs:
 
       - name: Auditoria de dependências de produção
         run: npm audit --omit=dev --audit-level=high
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+            e2e/package-lock.json
+
+      - name: Instalar dependências
+        run: |
+          npm ci --prefix backend
+          npm ci --prefix frontend
+          npm ci --prefix e2e
+
+      - name: Cache do MongoDB dos testes
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('backend/package-lock.json') }}
+
+      - name: Instalar o Chromium do Playwright
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Jornadas (Playwright)
+        working-directory: e2e
+        run: npm test
+
+      - name: Relatório dos testes
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-e2e
+          path: e2e/playwright-report
+          retention-days: 7

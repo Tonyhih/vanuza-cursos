@@ -26,6 +26,8 @@ export const useSessao = defineStore('sessao', () => {
   const utilizador = ref(guardada?.utilizador ?? null);
   /** Já se confirmou a sessão com a API (ou não havia sessão)? */
   const iniciada = ref(!token.value);
+  /** A sessão guardada já não era válida ao abrir (terminou noutro sítio ou expirou). */
+  const expirou = ref(false);
   let inicioEmCurso = null;
 
   definirFornecedorToken(() => token.value);
@@ -46,6 +48,7 @@ export const useSessao = defineStore('sessao', () => {
   }
 
   function definirSessao(novoToken, novoUtilizador) {
+    expirou.value = false;
     token.value = novoToken;
     utilizador.value = novoUtilizador;
     iniciada.value = true;
@@ -71,8 +74,12 @@ export const useSessao = defineStore('sessao', () => {
       .obterEu()
       .then((dados) => definirSessao(token.value, dados))
       .catch((erro) => {
-        if (erro?.estado === 401) limpar();
-        else iniciada.value = true;
+        if (erro?.estado === 401) {
+          limpar();
+          expirou.value = true;
+        } else {
+          iniciada.value = true;
+        }
       })
       .finally(() => {
         inicioEmCurso = null;
@@ -111,6 +118,7 @@ export const useSessao = defineStore('sessao', () => {
     token,
     utilizador,
     iniciada,
+    expirou,
     autenticado,
     eAdmin,
     primeiroNome,
