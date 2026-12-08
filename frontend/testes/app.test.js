@@ -1,17 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mount } from '@vue/test-utils';
-import { createMemoryHistory } from 'vue-router';
-import { createPinia } from 'pinia';
-import App from '../src/App.vue';
-import { criarRouter } from '../src/router/index.js';
-
-async function montarEm(caminho) {
-  const router = criarRouter(createMemoryHistory());
-  router.push(caminho);
-  await router.isReady();
-  const wrapper = mount(App, { global: { plugins: [router, createPinia()] } });
-  return { wrapper, router };
-}
+import { montarApp as montarEm } from './montar.js';
 
 describe('App', () => {
   it('mostra a página inicial com o link "Saltar para o conteúdo"', async () => {

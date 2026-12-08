@@ -1,0 +1,17 @@
+/* Estilos comuns aos formulários das páginas de entrada (DESIGN.md 7.4). */
+.formulario {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-4);
+}
+
+.formulario__ligacao {
+  justify-self: start;
+  font-size: var(--tamanho-pequeno);
+}
+
+.formulario__alternativa {
+  text-align: center;
+  font-size: var(--tamanho-pequeno);
+  color: var(--tinta-700);
+}

@@ -1,15 +1,26 @@
 <script setup>
 // Cabeçalho público (DESIGN.md 7.1): fixo, ganha sombra ao fazer scroll; menu em ecrã inteiro no telemóvel.
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { Menu, X } from 'lucide-vue-next';
 import Logotipo from '../marca/Logotipo.vue';
 import ListaRedes from './ListaRedes.vue';
 import { LIGACOES_PUBLICAS } from './ligacoes.js';
 import { useConfiguracoes } from '../../stores/configuracoes.js';
+import { useSessao } from '../../stores/sessao.js';
+import { areaInicial } from '../../router/guardas.js';
+import Botao from '../base/Botao.vue';
 
 const configuracoes = useConfiguracoes();
 const route = useRoute();
+const sessao = useSessao();
+
+// "Entrar" ou "A minha área" (DESIGN.md 7.1).
+const acaoConta = computed(() =>
+  sessao.autenticado
+    ? { texto: 'A minha área', para: areaInicial(sessao) }
+    : { texto: 'Entrar', para: { name: 'entrar' } },
+);
 
 const menuAberto = ref(false);
 const comSombra = ref(false);
@@ -66,6 +77,9 @@ onBeforeUnmount(() => {
         >
           {{ ligacao.texto }}
         </RouterLink>
+        <Botao variante="secundario" :para="acaoConta.para" class="cabecalho__conta">
+          {{ acaoConta.texto }}
+        </Botao>
       </nav>
 
       <button
@@ -109,6 +123,11 @@ onBeforeUnmount(() => {
           {{ ligacao.texto }}
         </RouterLink>
       </nav>
+      <div class="contentor menu-movel__conta">
+        <Botao :para="acaoConta.para" largura-total @click="fecharMenu({ devolverFoco: false })">
+          {{ acaoConta.texto }}
+        </Botao>
+      </div>
       <div class="contentor menu-movel__redes">
         <ListaRedes :redes="configuracoes.redes" />
       </div>
@@ -176,6 +195,7 @@ onBeforeUnmount(() => {
 @media (min-width: 900px) {
   .cabecalho__nav {
     display: flex;
+    align-items: center;
   }
 
   .cabecalho__menu {
@@ -188,7 +208,7 @@ onBeforeUnmount(() => {
   inset: 0;
   z-index: 80;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr auto auto;
   background: var(--creme-50);
   padding-bottom: env(safe-area-inset-bottom);
   overflow-y: auto;
@@ -216,6 +236,10 @@ onBeforeUnmount(() => {
   font-size: 1.75rem;
   font-weight: 700;
   text-decoration: none;
+}
+
+.menu-movel__conta {
+  padding-block: var(--esp-6);
 }
 
 .menu-movel__redes {

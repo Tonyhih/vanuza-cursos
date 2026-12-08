@@ -12,8 +12,16 @@ import './estilos/principal.css';
 
 import App from './App.vue';
 import { criarRouter } from './router/index.js';
+import { tratarSessaoExpirada } from './router/guardas.js';
+import { definirTratadorSessaoExpirada } from './api/cliente.js';
+import { useSessao } from './stores/sessao.js';
 
 const app = createApp(App);
 app.use(createPinia());
-app.use(criarRouter());
+const router = criarRouter();
+app.use(router);
+
+const sessao = useSessao();
+definirTratadorSessaoExpirada(() => tratarSessaoExpirada(router, sessao));
+
 app.mount('#app');

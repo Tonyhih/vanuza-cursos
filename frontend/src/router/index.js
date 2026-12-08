@@ -1,36 +1,102 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { useSessao } from '../stores/sessao.js';
+import { decidirAcesso } from './guardas.js';
 
 /**
  * Rotas da aplicação (PRD 7, ARCHITECTURE 4.1). As páginas carregam-se de forma diferida.
- * Meta: titulo, publico, requerSessao, requerAdmin, apenasVisitantes, semNavAluno.
- * As guardas de sessão chegam em F4 (T4.7).
+ * Meta: titulo, layout ('publico' | 'focado' | 'conta' | 'admin'), requerSessao, requerAdmin,
+ * apenasVisitantes, semNavAluno, semWhatsapp.
  */
 export const rotas = [
   {
     path: '/',
     name: 'inicio',
     component: () => import('../paginas/publico/PaginaInicio.vue'),
-    meta: { publico: true },
   },
   {
     path: '/privacidade',
     name: 'privacidade',
     component: () => import('../paginas/publico/PaginaPrivacidade.vue'),
-    meta: { publico: true, titulo: 'Política de privacidade' },
+    meta: { titulo: 'Política de privacidade' },
   },
   {
     path: '/termos',
     name: 'termos',
     component: () => import('../paginas/publico/PaginaTermos.vue'),
-    meta: { publico: true, titulo: 'Termos de utilização' },
+    meta: { titulo: 'Termos de utilização' },
   },
+
+  // Entrar e criar conta (DESIGN 12.7): layout focado, sem distrações.
+  {
+    path: '/entrar',
+    name: 'entrar',
+    component: () => import('../paginas/publico/PaginaEntrar.vue'),
+    meta: { titulo: 'Entrar', layout: 'focado', apenasVisitantes: true },
+  },
+  {
+    path: '/registar',
+    name: 'registar',
+    component: () => import('../paginas/publico/PaginaRegistar.vue'),
+    meta: { titulo: 'Criar conta', layout: 'focado', apenasVisitantes: true },
+  },
+  {
+    path: '/recuperar',
+    name: 'recuperar',
+    component: () => import('../paginas/publico/PaginaRecuperar.vue'),
+    meta: { titulo: 'Recuperar a palavra-passe', layout: 'focado' },
+  },
+  {
+    path: '/redefinir',
+    name: 'redefinir',
+    component: () => import('../paginas/publico/PaginaRedefinir.vue'),
+    meta: { titulo: 'Nova palavra-passe', layout: 'focado' },
+  },
+
+  // Área do aluno (PRD 7).
+  {
+    path: '/conta',
+    redirect: { name: 'conta-cursos' },
+  },
+  {
+    path: '/conta/cursos',
+    name: 'conta-cursos',
+    component: () => import('../paginas/aluno/PaginaMeusCursos.vue'),
+    meta: { titulo: 'Os meus cursos', layout: 'conta', requerSessao: true },
+  },
+  {
+    path: '/conta/workshops',
+    name: 'conta-workshops',
+    component: () => import('../paginas/aluno/PaginaMinhasInscricoes.vue'),
+    meta: { titulo: 'As minhas inscrições', layout: 'conta', requerSessao: true },
+  },
+  {
+    path: '/conta/pedidos',
+    name: 'conta-pedidos',
+    component: () => import('../paginas/aluno/PaginaMeusPedidos.vue'),
+    meta: { titulo: 'Os meus pedidos', layout: 'conta', requerSessao: true },
+  },
+  {
+    path: '/conta/perfil',
+    name: 'conta-perfil',
+    component: () => import('../paginas/aluno/PaginaPerfil.vue'),
+    meta: { titulo: 'Perfil', layout: 'conta', requerSessao: true },
+  },
+
+  // Administração: bloco separado que o aluno nunca descarrega (ARCHITECTURE 4.1).
+  {
+    path: '/admin',
+    name: 'admin',
+    component: () => import('../paginas/admin/PaginaPainel.vue'),
+    meta: { titulo: 'Painel', layout: 'admin', requerAdmin: true },
+  },
+
   ...(import.meta.env.DEV
     ? [
         {
           path: '/_design',
           name: 'design',
           component: () => import('../paginas/interno/PaginaDesign.vue'),
-          meta: { publico: true, titulo: 'Sistema de design' },
+          meta: { titulo: 'Sistema de design' },
         },
       ]
     : []),
@@ -38,7 +104,7 @@ export const rotas = [
     path: '/:caminho(.*)*',
     name: 'nao-encontrada',
     component: () => import('../paginas/publico/PaginaNaoEncontrada.vue'),
-    meta: { publico: true, titulo: 'Página não encontrada' },
+    meta: { titulo: 'Página não encontrada' },
   },
 ];
 
@@ -57,6 +123,14 @@ export function criarRouter(historia = createWebHistory(import.meta.env.BASE_URL
       if (para.hash) return { el: para.hash, top: 72, behavior: 'smooth' };
       return { top: 0 };
     },
+  });
+
+  router.beforeEach(async (para) => {
+    const { requerSessao, requerAdmin, apenasVisitantes } = para.meta;
+    if (!requerSessao && !requerAdmin && !apenasVisitantes) return true;
+    const sessao = useSessao();
+    await sessao.iniciar();
+    return decidirAcesso(para, sessao);
   });
 
   router.afterEach((para) => {

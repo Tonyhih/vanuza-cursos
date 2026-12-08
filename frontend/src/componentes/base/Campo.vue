@@ -19,11 +19,16 @@ const props = defineProps({
   inputmode: { type: String, default: undefined },
   maxlength: { type: Number, default: undefined },
   desativado: { type: Boolean, default: false },
+  /** Nome do campo: também é o id usado pelo resumo de erros (#campo-<nome>). */
+  nome: { type: String, default: '' },
 });
 
-const id = useId();
-const idAjuda = `${id}-ajuda`;
-const idErro = `${id}-erro`;
+defineEmits(['blur']);
+
+const idGerado = useId();
+const id = computed(() => (props.nome ? `campo-${props.nome}` : idGerado));
+const idAjuda = computed(() => `${id.value}-ajuda`);
+const idErro = computed(() => `${id.value}-erro`);
 const mostrarSegredo = ref(false);
 
 const tipoEfetivo = computed(() =>
@@ -32,8 +37,9 @@ const tipoEfetivo = computed(() =>
 
 const descricao = computed(
   () =>
-    [props.ajuda ? idAjuda : null, props.erro ? idErro : null].filter(Boolean).join(' ') ||
-    undefined,
+    [props.ajuda ? idAjuda.value : null, props.erro ? idErro.value : null]
+      .filter(Boolean)
+      .join(' ') || undefined,
 );
 </script>
 
@@ -58,6 +64,8 @@ const descricao = computed(
         :inputmode="inputmode"
         :maxlength="maxlength"
         :disabled="desativado"
+        :name="nome || undefined"
+        @blur="$emit('blur')"
       />
       <button
         v-if="tipo === 'password'"
@@ -79,6 +87,7 @@ const descricao = computed(
 <style scoped>
 .campo {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-1);
 }
 
