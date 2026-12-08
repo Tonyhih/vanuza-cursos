@@ -49,12 +49,12 @@ function guardarDados() {
 
 // --- Palavra-passe ---
 const palavraPasse = useFormulario(
-  { palavraPasseAtual: '', palavraPasseNova: '' },
+  { palavraPasseAtual: '', novaPalavraPasse: '' },
   {
     palavraPasseAtual: validacao.obrigatorio('Indique a palavra-passe atual.'),
-    palavraPasseNova: validacao.palavraPasseNova,
+    novaPalavraPasse: validacao.palavraPasseNova,
   },
-  { rotulos: { palavraPasseAtual: 'Palavra-passe atual', palavraPasseNova: 'Nova palavra-passe' } },
+  { rotulos: { palavraPasseAtual: 'Palavra-passe atual', novaPalavraPasse: 'Nova palavra-passe' } },
 );
 
 function guardarPalavraPasse() {
@@ -62,11 +62,11 @@ function guardarPalavraPasse() {
     async () => {
       const { token } = await apiAuth.mudarPalavraPasse({
         palavraPasseAtual: palavraPasse.valores.palavraPasseAtual,
-        palavraPasseNova: palavraPasse.valores.palavraPasseNova,
+        novaPalavraPasse: palavraPasse.valores.novaPalavraPasse,
       });
       sessao.substituirToken(token);
       palavraPasse.valores.palavraPasseAtual = '';
-      palavraPasse.valores.palavraPasseNova = '';
+      palavraPasse.valores.novaPalavraPasse = '';
       notificacoes.mostrar('Palavra-passe alterada. As outras sessões foram terminadas.');
     },
     {
@@ -175,14 +175,14 @@ async function sairDeTodas() {
           @blur="palavraPasse.aoSair('palavraPasseAtual')"
         />
         <Campo
-          v-model="palavraPasse.valores.palavraPasseNova"
-          nome="palavraPasseNova"
+          v-model="palavraPasse.valores.novaPalavraPasse"
+          nome="novaPalavraPasse"
           rotulo="Nova palavra-passe"
           tipo="password"
           autocomplete="new-password"
           ajuda="Pelo menos 8 caracteres. As outras sessões serão terminadas."
-          :erro="palavraPasse.erros.palavraPasseNova"
-          @blur="palavraPasse.aoSair('palavraPasseNova')"
+          :erro="palavraPasse.erros.novaPalavraPasse"
+          @blur="palavraPasse.aoSair('novaPalavraPasse')"
         />
         <Botao
           tipo="submit"
