@@ -65,6 +65,7 @@ Formato único:
 | 403 | `SEM_ACESSO_AO_CURSO` | Aluno sem inscrição ativa tenta abrir o conteúdo do curso. |
 | 404 | `NAO_ENCONTRADO` | Recurso inexistente, não publicado, ou de outro aluno (não se revela a existência). |
 | 409 | `EMAIL_JA_REGISTADO` | Registo com e-mail existente. |
+| 409 | `CONFLITO` | Outro valor único repetido sem código próprio (salvaguarda genérica). |
 | 409 | `SLUG_EM_USO` | Criar ou editar curso/workshop com um *slug* já usado. |
 | 409 | `PEDIDO_PENDENTE_EXISTE` | Já existe pedido pendente igual (`detalhes` traz a `referencia`). |
 | 409 | `JA_TEM_ACESSO` | Pedido de curso a que o aluno já tem acesso. |

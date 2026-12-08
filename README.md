@@ -46,7 +46,10 @@ npm run lint      # ESLint
 npm run formatar  # Prettier (corrige)
 npm run formatar:verificar  # Prettier (só verifica, como no CI)
 npm run build     # só no frontend
+npm run migrar    # só no backend: aplica as migrações pendentes à base de MONGODB_URI
 ```
+
+Os testes da API usam uma base MongoDB em memória (`mongodb-memory-server`), descarregada na primeira execução; não precisam do Atlas.
 
 O GitHub Actions (`.github/workflows/ci.yml`) corre formatação, lint, testes, build e auditoria de dependências em cada *push* e *pull request*.
 
